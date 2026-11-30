@@ -12,7 +12,7 @@ em 28/11/2026 para implementar esta versão.
 **Technical readiness:** Pronta [`Ready`], análise em
 [`docs/reports/DOCKER-SWARM-SECRETS/analysis/2026-11-28T030354Z-0.1-973053ab-82a4-4e28-b530-7510794e5cb7-implementability-analysis.md`](../reports/DOCKER-SWARM-SECRETS/analysis/2026-11-28T030354Z-0.1-973053ab-82a4-4e28-b530-7510794e5cb7-implementability-analysis.md)
 
-**Estado da implementação:** Em andamento [`In Progress`]
+**Estado da implementação:** Concluída [`Done`] por decisão do Arquiteto em 30/11/2026, com base na validação final e evidências registradas abaixo.
 
 **Registro da implementação:**
 [`docs/reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033045Z-f42edb4e-ec08-40e5-a283-a89b200ec823-implementation.md`](../reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033045Z-f42edb4e-ec08-40e5-a283-a89b200ec823-implementation.md)
@@ -23,7 +23,7 @@ em 28/11/2026 para implementar esta versão.
 **Validação final:**
 [`docs/reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033921Z-0.1-1bf5a80e-5377-4d87-b3ca-894456a1df06-final-validation.md`](../reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033921Z-0.1-1bf5a80e-5377-4d87-b3ca-894456a1df06-final-validation.md)
 
-**Estado da entrega:** Não pronta [`Not Ready`]
+**Estado da entrega:** Pronta para integração [`Ready`] em 30/11/2026; commit e push da branch autorizados pelo Arquiteto.
 
 **Relação normativa:** Nova [`New`]. Esta especificação governa o carregamento
 da configuração da Devices API por arquivo e o consumo da chave lógica

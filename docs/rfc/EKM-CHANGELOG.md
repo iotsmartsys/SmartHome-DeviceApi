@@ -2,8 +2,7 @@
 
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
-**Estado:** Open. **Workflow:** Approved / In Progress 0.1; builds e 23 testes
-direcionados aprovados; revisão da implementação pendente.
+**Estado:** Closed por decisão do Arquiteto em 30/11/2026. **Workflow:** Approved / Done 0.1; promoção para `main` autorizada.
 
 [Especificação](../specs/DOCKER-SWARM-SECRETS.md) revisada para separar o
 contrato de configuração da API do provisionamento externo do arquivo. Mantém
@@ -16,10 +15,7 @@ evidência constam em [Repository Readiness](REPOSITORY-READINESS.md) e na
 [avaliação](../reports/repository-readiness/2026-11-28T031617Z-0.1-8a136f88-2e3f-4f92-9d27-4681448629a1.md).
 O build canônico da API, o build do projeto de testes e a execução direcionada
 dos 23 casos passaram; os testes da suíte `Retired` não foram executados.
-Nenhum HTTP, banco ou operação externa foi executado. Commit e push permanecem
-proibidos pela decisão temporária do Arquiteto. A guarda documental EKOM está
-em regularização neste registro; ver a classificação de achados no relatório
-final de validação.
+Nenhum HTTP, banco ou operação externa foi executado. Em 30/11/2026, o Arquiteto decidiu encerrar a especificação e autorizou commit, push e promoção para `main`. A guarda documental EKOM global continua falhando somente por diagnósticos históricos independentes, conforme a classificação de achados no relatório final de validação.
 
 ## EKM-CHG-0008 — Preparação da qualificação EKOM
 
