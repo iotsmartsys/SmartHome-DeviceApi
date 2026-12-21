@@ -30,8 +30,10 @@ A [revisão 0.3](../specs/DASHBOARD-API-EVOLUTION.md) incorpora DC-01.1
 após o Ready da 0.2. A mudança normativa se limita ao comportamento
 esperado do consumidor e ao aceite integrado de POST incerto. S7 e
 MAN-07 verificam aviso, rascunho e nova confirmação explícita sem
-releitura obrigatória. O Ready permanece vinculado a 966c4a6.
-Análise da nova revisão e homologação manual pendentes.
+releitura obrigatória. O Ready da revisão 0.2 permanece vinculado a 966c4a6.
+A [análise integral da Device API 0.3](../reports/DASHBOARD-API-EVOLUTION/analysis/2026-12-21T224112Z-0.3-7050e9d2-0db0-4e28-abef-9023659f4aa1-implementability-analysis.md)
+classificou o snapshot 2388d1d como Ready. Homologação manual e
+qualificação do recorte permanecem pendentes.
 [Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T222957Z-0.3-autoria-dc-01.1.md).
 
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
