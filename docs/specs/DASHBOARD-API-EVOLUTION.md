@@ -4,130 +4,48 @@
 
 **Classe da fonte:** Normativa (proposta em rascunho)
 
-**Versão:** 0.1
+**Versão:** 0.2
 
 **Estado do workflow:** Rascunho [`Draft`]
 
-**Relação normativa:** Nova [`New`]. Preserva
-[SHD-DASHBOARD-API-V1-001@0.3](DASHBOARD-API-V1.md) como autoridade para o
-contrato atual, inclusive DASH-001 a DASH-010 e AC-01 a AC-11. Rotas, campos
-e modos apresentados nas propostas pertencem a uma evolução em discussão.
-A relação normativa das extensões com os contratos de leitura e escrita v1
-será decidida com a estratégia de compatibilidade.
+**Relação normativa:** Substitui a revisão documental 0.1 desta especificação.
+Emenda [SHD-DASHBOARD-API-V1-001@0.3](DASHBOARD-API-V1.md) para sinalizar
+configuração ilegível (DASH-005/007), alterar o formato de erros do Dashboard
+(DASH-008, §§8–9) e antecipar a preparação da resposta das três escritas
+identificadas (DASH-005/008, §§6.4, 7–9). Preserva as demais regras da v1 e
+seus critérios, ajustando AC-07/AC-10 quanto à representação de erro.
+O prefixo HTTP continua `/api/v1`. A entrada em vigor do formato novo
+depende da decisão de transição.
 
+## 1. Entrega, autoridade e limites
 
-## 1. Objetivo, escopo e autoridade
+Entregar suporte confiável à manutenção básica de dashboards e widgets.
+A DA-15, ajustada pelo Arquiteto, aplica Vertical Slicing à revisão integral.
+SOL-01 é um cenário da homologação, junto aos demais critérios desta revisão.
+O aceite integrado reúne Device API e iOS. As extensões foram transferidas
+para o [planejamento](../rfc/DASHBOARD-EVOLUTION-PLANNING.md).
 
-A Device API entrega a configuração e a qualidade das leituras dos widgets
-por dashboard global. A evolução inclui reconciliação de leituras, configuração
-visual compartilhada, gravação atômica do layout e séries históricas preparadas
-no servidor. A primeira demonstração consome a HTTP v1 de valores atuais.
+DA-01 a DA-15 permanecem como direção de produto, conforme a autoria 0.1
+(`fab2495`). Sua disposição nesta entrega, com as DC-01 a DC-07, consta no
+[roteiro e matriz](../rfc/DASHBOARD-0.2-HOMOLOGACAO.md). Usar o ingresso e o
+acesso vigentes, o conjunto global por instalação e zero ou um padrão global.
+Navegação e última seleção são locais. O cliente usa largura, altura e ordem
+persistidas, acomoda colisões e preserva coordenadas ao adaptar a grade.
+Ownership por usuário, segregação, migração de autenticação, filas offline,
+idempotência, layout em lote e infraestrutura nova ficam fora do escopo.
 
-A direção funcional segue as decisões DA-01 a DA-15 do Arquiteto, de 21/12/2026.
-A ordem de autoria aprovou experimentalmente entregas funcionais progressivas
-(*Vertical Slicing*). SOL-01 é o primeiro percurso, dentro do incremento 01.
-Cada incremento pode ser analisado, implementado e avaliado no seu escopo,
-mediante as ordens e condições aplicáveis. Uma pendência posterior só impede o
-avanço de um incremento anterior quando houver dependência demonstrada.
-Os critérios AC-API preservam a visão integral e serão avaliados no recorte
-da entrega correspondente. SOL-01 tem seu próprio roteiro S1–S7.
-
-A baseline preserva o fluxo controller/modelo HTTP → Core → repositórios
-Dapper → MySQL e a fronteira de acesso do ingresso existente. Identidade por
-usuário, mudanças transversais de acesso e comandos de dispositivos ficam
-fora do escopo desta revisão.
-
-A revisão v1 0.3 permanece `In Progress`. O
-[reconhecimento da retomada](../reports/DASHBOARD-API-V1/investigation/2026-12-21T021154Z-0.3-dashboard-retomada.md)
-e o [contrato público observado](../reports/DASHBOARD-API-V1/investigation/dashboard-contrato-observado.md)
-registram inspeção estática sobre `main@b95169d` e foram registrados em
-`3729053`. A integração Git da v1 ocorreu no merge `1f946dd`. Há build
-histórico da corretiva. O aceite operacional segue pendente.
-
-A coordenação iOS usa `IOS-DASHBOARD-001` e os identificadores IOS/AC-IOS. A
-investigação do aplicativo `0e1eced` é referência externa do rascunho de
-origem. A localização e a revisão da especificação iOS devem ser confirmadas.
-
-O [contrato SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) e a
+Preservar controller/modelo HTTP → Core → repositório Dapper → MySQL.
+[Contrato de engenharia 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) e
 [Repository Readiness](../rfc/REPOSITORY-READINESS.md) delimitam a habilitação
-vigente. Dashboard está fora do escopo habilitado. O Ready histórico da v1
-0.3 aplica-se somente àquela revisão. Esta ordem registra autoria documental.
-Análise formal, qualificação, implementação e validação operacional dependem
-de ordens posteriores.
+vigente, que exclui Dashboard. A análise 0.1 (`148a29d`) é histórica.
+O parecer sobre a API existente precede DC-05 e DC-06. A revisão atual
+requer análise integral e eventual qualificação em atuações próprias.
 
-Nenhum artefato de teste integra o recorte desta revisão. A
-[suíte HTTP Dashboard](DASHBOARD-API-INTEGRATION-TESTS.md) tem contrato próprio.
-Os critérios abaixo descrevem evidência futura sujeita a autorização própria.
-Os exemplos são sintéticos. Os itens P-01, P-03, P-04 e P-05 aguardam
-aprovação do Arquiteto.
+DC-07 prevê homologação estritamente manual pelo Arquiteto. Nenhum artefato
+de teste automatizado integra o recorte. Evidências operacionais permanecem
+pendentes.
 
-
-## 2. Incremento 01 · Percurso solar
-
-**API-01** · DA-02, DA-03, DA-04, DA-12 e DA-15. Usar o ingresso e o mecanismo de acesso existentes da Device API. O conjunto de dashboards é global por instalação. Zero ou um padrão global. Não incluir proprietário, filtro de usuário ou credenciais específicas de Dashboard. A seleção local é do cliente.
-
-Preparação da demonstração. Identificar instalação de homologação com lista vazia e capability numérica acessível. Se já houver dados, preservar os dashboards existentes e registrar a diferença no cenário. Conferir aplicação do DDL manual, catálogo efetivo, permissões, collation e Dashboard:SourceTimeZone compatível com a origem dos DATETIME. Confirmar o acesso efetivo pelo mesmo caminho que o app usa. Não pressupor migração automática.
-
-### Roteiro compartilhado SOL-01
-
-Prefixo /api/v1. Os IDs 7, 31 e 87 são exemplos. Usar os IDs retornados. A simulação adota tensão de bateria em volts, com escala de 0 a 16 V e uma casa decimal.
-
-| Passo | Operação | Resultado observável | Ligação iOS |
-| --- | --- | --- | --- |
-| S1 | GET /dashboards | 200 com {"items":[]} em instalação vazia. Falha da fonte global mantém erro HTTP. | IOS-02 |
-| S2 | POST /dashboards com {"name":"Sistema solar"} | 201 com representação, id 7, grid, isDefault false e widgets vazios. Location aponta ao detalhe. | IOS-03 |
-| S3 | GET /dashboard-capabilities e GET /dashboard-widget-types | Identificar a capability 87, numeric, unidade V. O catálogo v1 inclui line_chart planejado e desabilitado. Conferir o catálogo efetivo. Apenas tipos compatíveis habilitados são elegíveis. | IOS-04 |
-| S4 | Prévia e cancelamento | Conferir que nenhuma escrita foi recebida ao cancelar. | IOS-05 |
-| S5 | POST /dashboards/7/widgets | 201 com id 31, dashboardId 7 e configuração efetiva. Location aponta ao dashboard pai. | IOS-04 e IOS-06 |
-| S6 | Após reabrir, GET /dashboards e GET /dashboards/7/data | O widget 31 referencia a capability 87 com a escala salva e a leitura da fonte no instante de consulta. | IOS-02 e IOS-07 |
-| S7 | Observar zero, offline e perda de confirmação em cenários separados | Distinguir qualidade do widget, falha global e escrita incerta. | IOS-06 e IOS-07 |
-
-### S5 · Corpo de criação válido para a referência v1
-
-```json
-{
-  "capabilityId": 87,
-  "widgetType": "gauge",
-  "title": "Tensão da bateria",
-  "position": {"x": 0, "y": 0, "width": 1, "height": 1},
-  "config": {"min": 0, "max": 16, "decimals": 1}
-}
-```
-
-### S6 · Exemplo de resposta de renderização
-
-```json
-{
-  "dashboardId": 7,
-  "name": "Sistema solar",
-  "layoutType": "grid",
-  "generatedAt": "2026-12-21T12:00:00Z",
-  "widgets": [{
-    "widgetId": 31,
-    "title": "Tensão da bateria",
-    "deviceId": "monitor-solar",
-    "capabilityId": 87,
-    "capabilityCode": "voltage",
-    "widgetType": "gauge",
-    "dataType": "numeric",
-    "dataMode": "current_value",
-    "value": 13.8,
-    "unit": "V",
-    "label": "13.8 V",
-    "icon": null,
-    "status": "ok",
-    "lastUpdatedAt": "2026-12-21T11:59:55Z",
-    "position": {"x": 0, "y": 0, "width": 1, "height": 1},
-    "config": {"unit": null, "min": 0, "max": 16, "warningFrom": null, "dangerFrom": null, "decimals": 1},
-    "displayOrder": 0,
-    "refreshIntervalSeconds": null
-  }]
-}
-```
-
-A unidade efetiva V veio da fonte. config.unit=null preserva essa herança. O editor usa a configuração persistida para evitar gravar a unidade derivada por engano.
-
-## 3. Incremento 01 · Referência de consumo da v1
+## 2. API-01 e API-02 · Manutenção básica
 
 ### API-02 · Descoberta e manutenção
 
@@ -150,167 +68,190 @@ As 12 operações abaixo resumem o contrato observado. Consultar a revisão v1 0
 - PUT parcial distingue omissão, null e objeto. Omissão mantém. Null restaura o default quando possível. Objetos position alteram membros informados e restauram o default dos membros enviados como null. Objetos config substituem a configuração a partir dos defaults do tipo efetivo. Alterar o tipo revalida o conjunto, inclusive a configuração mantida. Corpo vazio {} é operação sem alteração.
 - Gauge com max 50 e decimals 2, ao receber {"config":{"max":60}}, resulta em max 60 e decimals 1. Se o cliente pretende manter duas casas, deve incluí-las. Para trocar de tipo e restaurar os defaults, enviar config:null. Rejeitar atomicamente qualquer combinação inválida.
 
-### API-03 · Qualidade da resposta e falhas de persistência
+O corpo 201 inclui representação e ID retornado. O widget usa `id` no
+detalhe e nas escritas e `widgetId` em `/data`. Location do widget aponta
+ao pai. Reutilizar os IDs retornados. PUT responde 200 com representação e
+DELETE, 204 sem corpo. Validar pai antes do widget após validação sintática.
 
-DA-11 e DA-12. Aplicar a precedência da revisão 0.3 tanto na descoberta quanto na renderização. A ordem é capability_missing, error, offline, no_data, invalid_value, stale e ok. Nos cinco primeiros casos, value/currentValue, label e icon ficam nulos quando esses campos se aplicam. Em capability_missing, unit, lastUpdatedAt e metadados derivados também ficam nulos. Preservar metadados e instantes confiáveis conforme o status. stale preserva a leitura válida acima de 300 s. Aos 300 s exatos, a leitura continua válida se as demais condições permitirem. Instantes UTC com Z. Fuso necessário ausente ou inválido gera error. Hora local ambígua ou inexistente gera invalid_value. Nesses casos, lastUpdatedAt fica nulo. Instante futuro gera invalid_value conforme precedência.
+Exemplos de PUT de widget. Partindo de config com max 50 e decimals 2,
+`{"config":{"max":60}}` aplica max 60 e restaura decimals 1 se esse for o
+default efetivo. `{"config":null}` restaura toda a configuração do tipo.
+Omitir config conserva o valor persistido. Para posição
+`{"x":2,"y":3,"width":2,"height":2}`, enviar
+`{"position":{"width":3,"height":null}}` resulta em x 2, y 3, width 3,
+height 1. Omitir position conserva todos os membros.
 
-Um widget com falha isolada não elimina os demais. Falha global da persistência mantém 500 ou 503 conforme a causa. Não substituir indisponibilidade por lista vazia. A investigação encontrou perda da configuração original na projeção de JSON ilegível. Tratar como divergência para revisão, sem normalizar o registro por uma escrita automática.
+## 3. API-03 · Projeção, recuperação e confirmação
 
-| Resposta | Tratamento contratual |
+### Qualidade da leitura
+
+Preservar a precedência da v1 §11.2 em descoberta e projeção.
+`capability_missing`, `error`, `offline`, `no_data`, `invalid_value`,
+`stale` e `ok` são avaliados nessa ordem. Nos cinco primeiros, leitura e
+label/icon são nulos, preservados somente metadados e instantes confiáveis
+conforme a v1. Leitura válida torna-se stale acima de 300 s, retendo valor e
+apresentação. Zero é valor. Instantes UTC com Z. Fuso IANA ausente ou inválido
+quando necessário gera error. Hora local ambígua ou inexistente e instante
+futuro seguem as regras de invalid_value da v1. Falha isolada mantém HTTP 200
+com os demais widgets. Falha global produz 500/503, sem simular lista vazia.
+
+### API-DC04 · Configuração ilegível
+
+Hoje o repositório substitui configuração ilegível por objeto vazio no
+modelo e mantém um marcador interno. O detalhe não expõe o marcador.
+`/data` pode retornar error, também usado por outras causas, ou
+capability_missing pela precedência da fonte ausente. Nenhuma dessas
+respostas isoladamente prova corrupção. Uma falha global ou transitória
+também não é evidência sobre o JSON armazenado.
+
+A API deve expor evidência explícita e independente de status quando a
+leitura do registro comprovar que a configuração persistida não pode ser
+interpretada. **Proposta de forma pública, pendente de decisão:** acrescentar
+`configurationInvalid: true` ao widget do detalhe e de `/data` somente
+nesse caso. Exemplo de recorte de `/data`:
+`{"widgetId":31,"config":{},"configurationInvalid":true,"status":"capability_missing"}`.
+A ausência do marcador em resposta antiga ou inconclusiva não comprova
+integridade. O iOS deve preservar o cartão, posição e rascunho, permitir
+nova leitura e oferecer restauração confirmada ou exclusão quando a causa
+for comprovada. Causa indeterminada é indisponibilidade. Leituras e prévia
+preservam o registro, inclusive o JSON original.
+
+Após confirmação, PUT `{"config":null}` aplica os defaults efetivos do
+tipo sem mudar identidade, vínculo, título, posição ou ordem. O código v1
+já substitui a config em memória e limpa o marcador quando config está
+presente, mas valida integralmente referência, tipo, modo, posição e
+configuração. Fonte removida gera 404 CAPABILITY_NOT_FOUND, preserva o
+registro e impede reset isolado. Exclusão explícita continua disponível.
+Uma configuração ilegível substituída deve ser de fato persistida, ainda
+que a projeção substituta se compare igual aos defaults. Após êxito, o
+GET de detalhe mostra os defaults e deixa de sinalizar a causa. Rejeição
+preserva o registro. Resposta incerta exige releitura, conforme DC-01.
+A restauração independente de fonte ausente seria exceção à validação v1
+e depende do Arquiteto.
+
+### API-DC06 · Representação antes do commit
+
+Preparar toda a representação de sucesso com os dados da unidade
+transacional antes de confirmar. Entregar sucesso somente após commit
+confirmado. Falha de leitura, validação, mapeamento ou outra preparação
+antes do commit deixa o estado anterior íntegro. Remover dependência de
+enriquecimento pós-commit nos três caminhos:
+
+| Operação | Dados para preparar a representação |
 | --- | --- |
-| 400, 405, 415, 422 | Rejeições conhecidas de forma, método, mídia ou semântica. 422 para gauge incompatível e line_chart desabilitado. |
-| 404 | Resolver pai primeiro. WIDGET_NOT_FOUND também cobre widget de outro dashboard. |
-| 500, 503 ou resposta perdida após envio | A resposta isolada não prova rollback. Podem existir efeitos em banco. |
-| Rejeição no ingresso | Formato pode divergir. Manter o tratamento vigente do aplicativo. |
+| PUT dashboard | Reutilizar o detalhe e os widgets lidos sob a unidade de escrita. Acrescentar metadados apenas das capabilities referenciadas. Fonte ausente continua representável com derivados nulos. Falha nessa consulta impede confirmar, inclusive ao trocar o padrão global. |
+| POST widget | Reutilizar pai, tipo e capability já lidos pela validação. Capturar ID gerado no INSERT antes do commit e preparar corpo e referência ao pai com configuração e timestamp efetivos. |
+| PUT widget | Reutilizar a linha do widget e os metadados da capability efetiva verificada na mesma unidade. Preparar o resultado validado com ID, defaults, config e timestamps, preservando createdAt e updatedAt sem mudança efetiva. |
 
-Exemplo mínimo de rejeição observável. O cliente usa o código estável, sem depender de textos ou detalhes opcionais.
+Preservar atomicidade, ordenação e shape de sucesso, incluindo defaults e
+timestamps da escrita. A consulta focada no PUT de dashboard e a preparação
+antes do commit podem prolongar a trava e disputar com escritas concorrentes.
+Evitar consulta ampla e reutilizar dados materializados. A fronteira entre
+preparação no domínio e projeção HTTP deve preservar a separação das camadas
+e cobrir toda preparação falível necessária à representação. Nenhum
+impedimento específico foi demonstrado por inspeção. Exceção requer evidência
+e decisão do Arquiteto. Transmissão após confirmação ainda pode falhar.
 
-```json
-{"error":{"code":"INVALID_WIDGET_FOR_CAPABILITY","message":"Visualização incompatível.","details":{}}}
-```
+### DC-01 e DA-12 · Resultado incerto
 
-Achado estático. PUT de dashboard e POST/PUT de widget consultam metadados após o commit. Uma falha nessa consulta pode gerar erro após persistência. A investigação também aponta que details tipado expõe apenas field quando disponível.
+201 válido com representação confirma a criação mesmo se a recarga falhar.
+Rejeição comprovada preserva o rascunho. Timeout após envio, commit de
+resultado desconhecido, perda de resposta após gravação e erro inconclusivo
+exigem reler lista ou detalhe, sem reenvio automático. Apresentar presença
+ou ausência de possíveis correspondências. Mesmo uma coincidência única
+sem ID confiável não comprova autoria. Para outras mutações a comparação
+verifica o estado observado. Falha de releitura mantém incerteza.
 
-**Proposta P-01 — pendente de aprovação**. Avaliar preparar os dados da resposta com informações já lidas durante a operação e validar dependências antes do commit. Medir duração das travas se houver leituras adicionais. Evitar nova consulta ampla depois da confirmação. Mesmo assim, uma conexão pode cair após o commit. A v1 não oferece recibo de criação recuperável. Seguir IOS-06 e não prometer criação exatamente uma vez. O percurso solar não depende de introduzir idempotência.
+“Visualizar Dashboard” encerra a edição local com resultado desconhecido.
+“Verificar novamente” repete só a leitura. “Voltar à edição” mantém o
+rascunho. Nova criação exige verificação do estado persistido, aviso de
+possível duplicação e ação explícita do usuário.
 
-### Como demonstrar SOL-01 sem alterar a API
+## 4. API-DC05 · Problem Details do Dashboard
 
-| Questão | Evidência disponível | Confirmação necessária |
+Aplicar [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) aos erros HTTP
+produzidos pela aplicação nas rotas da §2, inclusive catálogo, capabilities
+e compatibilidade. Manter respostas de sucesso e a projeção parcial 200.
+TLS, proxy, ingresso, rejeições do servidor antes do pipeline e falhas após
+o início da resposta podem entregar outro formato ou nenhuma resposta.
+Preservar o cabeçalho Allow quando a aplicação gera 405. Rotas desconhecidas
+fora das famílias contratadas seguem o tratamento geral.
+
+A resposta tem mídia `application/problem+json`. Proposta contratual para os
+membros e identificadores abaixo, sujeita à decisão de transição e confirmação
+dos campos adicionais. `type` é obrigatório e identifica a condição por URI
+absoluta estável. `status` obrigatório repete o status HTTP. `title` obrigatório
+resume o tipo, estável salvo localização. `detail` é opcional, descreve a
+ocorrência com mensagem sanitizada e não é interpretado pelo cliente.
+`field` opcional, no topo, substitui `details.field` quando há caminho de
+campo público conhecido. Nunca ecoar chave arbitrária de query ou JSON.
+Proposta inicial omite `code`, `instance` e `traceId`. Adoção de qualquer um
+desses exige decisão explícita sobre necessidade, estabilidade e privacidade.
+Não expor credenciais, valores enviados, SQL, pilhas ou informações de outros
+recursos. `error`, `message` e `details` deixam de compor o envelope anterior.
+O cliente usa `type`, status HTTP e extensões documentadas. Tipos
+desconhecidos, corpo ausente ou formato de ingresso permitem tratamento
+genérico pelo status e manutenção da incerteza quando aplicável.
+
+Mapa proposto. Cada código atual da tabela gera um tipo distinto com sufixo
+igual ao código em minúsculas e hífens (por exemplo, `invalid-widget-config`).
+A URI dos exemplos usa domínio reservado. A base HTTPS definitiva, de
+autoridade controlada, aguarda decisão e deve ser comum aos dois projetos.
+
+| HTTP | Códigos atuais e condição | Campos adicionais |
 | --- | --- | --- |
-| CRUD, catálogo e valores atuais | Seções 6–13 da revisão 0.3 e caminhos identificados no código pelo reconhecimento | Executar pelo acesso real do app e verificar a projeção. |
-| Fuso e configuração da instalação | DDL e seeds versionados, configuração temporal prevista | Confirmar aplicação física, catálogo efetivo e conversão de uma leitura conhecida. |
-| Gravação com confirmação perdida | Leitura posterior ao commit descrita em DASH-008 | Confrontar mensagem no app e efeito persistido. |
-| Alteração contratual para a primeira demonstração | Nenhuma comprovadamente necessária | Registrar uma divergência reproduzível antes de propor correção. |
+| 400 | INVALID_REQUEST para JSON ilegível, forma, tipo, campo, ID ou query inválidos. INVALID_DASHBOARD_NAME, INVALID_DASHBOARD_DESCRIPTION, INVALID_LAYOUT_TYPE, INVALID_DISPLAY_ORDER, INVALID_WIDGET_TITLE, INVALID_WIDGET_POSITION, INVALID_WIDGET_CONFIG, INVALID_DATA_MODE, INVALID_REFRESH_INTERVAL para validação semântica correspondente. | field se conhecido e seguro |
+| 404 | DASHBOARD_NOT_FOUND, WIDGET_NOT_FOUND, CAPABILITY_NOT_FOUND, DEVICE_NOT_FOUND, WIDGET_TYPE_NOT_FOUND. Widget alheio recebe o mesmo tipo de widget ausente, sem revelar o pai real. | Nenhum exigido |
+| 405 | METHOD_NOT_ALLOWED, método não aceito em rota contratada. | Nenhum |
+| 415 | UNSUPPORTED_MEDIA_TYPE, escrita sem mídia admitida. | Nenhum |
+| 422 | WIDGET_TYPE_DISABLED, INVALID_WIDGET_FOR_CAPABILITY, UNSUPPORTED_CAPABILITY_DATA_TYPE, DEVICE_CAPABILITY_MISMATCH. | field se conhecido |
+| 500 | INTERNAL_ERROR, falha inesperada que impede a resposta. | Nenhum |
+| 503 | DATA_SOURCE_UNAVAILABLE, persistência indisponível ou timeout classificado. | Nenhum |
 
+Exemplos independentes, cada linha um corpo JSON. A mídia é a mesma em todos.
 
-## 4. Incremento 02 · Contrato de reconciliação
-
-**API-04** · DA-10 e DA-11. O snapshot de /data é a referência de configuração e qualidade. Usar capabilityId para relacionar vários widgets à mesma fonte e widgetId para identidade visual. generatedAt é comum à resposta e lastUpdatedAt é o instante da leitura. refreshIntervalSeconds é sugestão. Não converter publicações MQTT em leituras HTTP individuais.
-
-O incremento depende da verificação dos eventos existentes pelo app. Confirmar identificador, base temporal, ordem e conversão. Um evento não comprova por si só reativação de fonte removida ou desabilitada. Onde faltarem evidências, conservar informação confiável e reconciliar conforme IOS-08. Nenhuma nova rota foi identificada como necessária aqui.
-
-## 5. Incremento 03 · Configuração visual
-
-**API-05** · DA-06, DA-07, DA-08 e DA-09. Persistir apresentação compartilhada por widget. Manter ID, capability e demais opções compatíveis ao mudar o estilo. O cliente adapta a renderização nativa à tela.
-
-**Proposta P-03 — pendente de aprovação**. Ampliar config com color nos quatro tipos ativos e style em gauge. Cor null usa tema. Aceitar #RRGGBB e normalizar para maiúsculas. Gauge sem estilo explícito usa semicircular. Outros estilos candidatos são circular, horizontal e vertical. Rejeitar chave desconhecida, estilo incompatível ou cor inválida com 400 INVALID_WIDGET_CONFIG. Preservar escala finita, min menor que max, thresholds ordenados dentro da escala e decimals de 0 a 6.
-
-Entrada proposta · PUT /api/v1/dashboards/7/widgets/31
-
-```json
-{"config":{"unit":null,"min":0,"max":16,"warningFrom":null,"dangerFrom":null,"decimals":1,"style":"circular","color":"#34c759"}}
+```jsonl
+{"type":"https://api.example.com/problems/dashboard/invalid-widget-config","title":"Configuração de widget inválida","status":400,"field":"config"}
+{"type":"https://api.example.com/problems/dashboard/invalid-request","title":"Requisição inválida","status":400,"detail":"O corpo deve ser um objeto JSON válido."}
+{"type":"https://api.example.com/problems/dashboard/widget-not-found","title":"Widget não encontrado","status":404}
+{"type":"https://api.example.com/problems/dashboard/invalid-widget-for-capability","title":"Visualização incompatível","status":422,"field":"widgetType"}
+{"type":"https://api.example.com/problems/dashboard/method-not-allowed","title":"Método não permitido","status":405}
+{"type":"https://api.example.com/problems/dashboard/unsupported-media-type","title":"Mídia não suportada","status":415}
+{"type":"https://api.example.com/problems/dashboard/internal-error","title":"Falha interna","status":500}
+{"type":"https://api.example.com/problems/dashboard/data-source-unavailable","title":"Fonte de dados indisponível","status":503}
 ```
 
-Saída proposta · 200, trecho do widget
+O checkout usa ASP.NET Core MVC em net9.0 e Newtonsoft. MVC oferece
+`ProblemDetails` e `ProblemDetailsFactory`. A infraestrutura HTTP oferece
+`IProblemDetailsService` e `AddProblemDetails`. A escolha do componente é
+local, desde que binding/filtro, validação e respostas dos controllers,
+405/415 do roteamento e exceções converjam no mesmo contrato restrito ao
+Dashboard. Configurar tratamento global para resolver apenas essa família
+pode afetar outros domínios. Preservar o pipeline geral e demonstrar
+isolamento. [Referência ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/error-handling?view=aspnetcore-9.0).
 
-```json
-{"id":31,"dashboardId":7,"widgetType":"gauge","config":{"unit":null,"min":0,"max":16,"warningFrom":null,"dangerFrom":null,"decimals":1,"style":"circular","color":"#34C759"}}
-```
+A mudança é incompatível com consumidores do envelope `error.code`.
+A suíte HTTP Dashboard tem contrato próprio. Identificar consumidores
+ativos antes da publicação e confirmar o parser iOS. Proposta de transição:
+publicação coordenada após confirmar que consumidores ativos suportam o
+novo formato. Se precisar coexistir, decidir separadamente negociação ou
+versão. Esta revisão não presume migração concluída, dupla emissão ou nova
+versão HTTP.
 
-Compatibilidade em aberto. Ler registros anteriores com defaults efetivos sem regravá-los. A v1 estrita rejeita campos novos. Um cliente antigo pode apagar cor e estilo ao enviar config parcial, pois o objeto parte dos defaults. Verificar leitura e regravação por clientes antigos. Decidir como preservar extensões quando uma escrita legada mantém o tipo e como solicitar reset explícito. Avaliar revisão negociada somente se essa diferença exigir mudança contratual. Não habilitar campos novos no fluxo da v1 atual.
+## 5. Critérios de aceite
 
-## 6. Incremento 04 · Gravação conjunta do layout
+Todos pendentes. Aplicam-se à revisão integral. O
+[roteiro manual e matriz](../rfc/DASHBOARD-0.2-HOMOLOGACAO.md) especificam
+verificação de API e aceite integrado. Aprovação de opções contratuais
+pendentes é condição para homologar os critérios que dependem delas.
 
-**API-06** · DA-05, DA-06, DA-12 e DA-13. Uma confirmação grava coordenadas, dimensões e ordem atomicamente. Preservar vínculo, título e configuração. Não criar nem excluir widgets. Uma fonte removida não deve impedir que o cartão seja reposicionado.
-
-**Proposta P-04 — pendente de aprovação** · PUT /api/v1/dashboards/7/layout com a composição completa de um dashboard de dois widgets.
-
-```json
-{"widgets":[
-  {"widgetId":31,"displayOrder":0,"position":{"x":0,"y":0,"width":2,"height":1}},
-  {"widgetId":32,"displayOrder":1,"position":{"x":0,"y":1,"width":1,"height":1}}
-]}
-```
-
-Saída proposta · 200
-
-```json
-{"dashboardId":7,"widgets":[
-  {"widgetId":31,"displayOrder":0,"position":{"x":0,"y":0,"width":2,"height":1}},
-  {"widgetId":32,"displayOrder":1,"position":{"x":0,"y":1,"width":1,"height":1}}
-]}
-```
-
-
-1. Validar pai e conjunto de IDs sob a proteção transacional usada para persistir. Exigir IDs únicos, campos completos, limites da v1 e ausência de interseção de células. Bordas podem coincidir. Lista vazia somente para dashboard vazio.
-
-2. Propor 404 DASHBOARD_NOT_FOUND para pai ausente, 400 INVALID_REQUEST para duplicidade, 400 INVALID_WIDGET_POSITION para posição inválida ou sobreposta e 409 LAYOUT_MEMBERSHIP_CHANGED para composição divergente. Não revelar origem de IDs alheios. Rejeitar o conjunto inteiro.
-
-3. Falha antes do commit desfaz a operação. Em confirmação perdida, comparar IDs, dimensões, ordens e coordenadas com o detalhe persistido. Igualdade confirma o estado observado, sem provar autoria. Dois editores com os mesmos IDs podem sobrescrever posições. Sem controle de versão, a última gravação aplicada pode prevalecer.
-
-4. Escritas individuais da v1 ainda permitem colisões. Manter a tolerância de leitura de IOS-05. A transação cobre somente o layout. Mudar estilo numa operação e deslocar vizinhos em outra não garante atomicidade conjunta. Ver IOS-09.
-
-## 7. Incremento 05 · Histórico composto pelo servidor
-
-**API-07** · DA-10, DA-11 e DA-14. O servidor resolve fontes, janela, normalização, agregação e séries. Avaliar reutilização interna da consulta de histórico de capabilities. O cliente solicita o dashboard, sem coordenar consultas brutas por gráfico.
-
-**Proposta P-05 — pendente de aprovação**. Habilitar line_chart somente para numeric na revisão compatível. Evoluir catálogo e modo juntos. A v1 atual rejeita aggregated_history e não oferece o gráfico na criação. Definir como clientes anteriores descobrirão e abrirão dashboards com gráficos persistidos sem quebrar leitura ou regravação.
-
-Entrada proposta · POST /api/v1/dashboards/7/widgets
-
-```json
-{"capabilityId":87,"title":"Tensão nas últimas 24 h","widgetType":"line_chart","dataMode":"aggregated_history","config":{"period":"24h","aggregation":"avg","decimals":1}}
-```
-
-Saída de criação proposta · 201, trecho
-
-```json
-{"id":33,"dashboardId":7,"capabilityId":87,"widgetType":"line_chart","dataMode":"aggregated_history","config":{"period":"24h","aggregation":"avg","decimals":1}}
-```
-
-Leitura proposta · GET /api/v1/dashboards/7/data, recorte dos três últimos intervalos de um widget
-
-```json
-{
-  "widgetId":33,"capabilityId":87,"widgetType":"line_chart",
-  "value":13.8,"unit":"V","status":"ok",
-  "series":{
-    "from":"2026-12-20T12:00:00Z","to":"2026-12-21T12:00:00Z",
-    "aggregation":"avg","intervalSeconds":300,
-    "points":[
-      {"timestamp":"2026-12-21T11:45:00Z","value":13.4},
-      {"timestamp":"2026-12-21T11:50:00Z","value":null},
-      {"timestamp":"2026-12-21T11:55:00Z","value":13.7}
-    ]
-  },
-  "seriesError":null
-}
-```
-
-- Propor intervalos UTC fechados à esquerda e abertos à direita, timestamp no início e pontos crescentes. Evitar dupla contagem nos limites inclusivos da origem. Média por amostra pode ocultar picos e dar mais peso a rajadas. Avaliar extremos para sensores relevantes. Zero real participa da agregação. Em série com dados, preservar lacunas como null.
-- Distinguir janela toda sem amostras (points:[]) de falha isolada (series:null e seriesError:{"code":"HISTORY_UNAVAILABLE"}). Manter qualidade atual separada. Um dispositivo offline pode possuir série válida. Falha global segue API-03.
-- Propor 400 INVALID_WIDGET_CONFIG para período ou agregação desconhecidos e 422 INVALID_WIDGET_FOR_CAPABILITY para fonte incompatível. Enquanto desabilitado, o tipo mantém 422 WIDGET_TYPE_DISABLED.
-- Medir linhas examinadas, pontos, bytes, duração e consultas repetidas. Conferir retenção, fuso, precisão e índices. Para 24 h com janelas alinhadas de cinco minutos, prever 288 intervalos. Avaliar reúso de séries equivalentes e renovação separada do snapshot se o volume justificar. Período, orçamento de pontos e frequência permanecem abertos.
-
-## 8. Critérios de aceite coordenados
-
-Todos aguardam execução. Critérios associados a propostas dependem do contrato aprovado.
-
-| Critério | Inc. | Verificação | Rastreabilidade |
-| --- | --- | --- | --- |
-| AC-API-01 | 01 | Executar S1–S6. Conferir IDs, defaults, vínculo e releitura após reabrir sem cadastro externo de widgets. | API-01 e API-02 · AC-IOS-01 |
-| AC-API-02 | 01 | Alternar padrão, permitir zero, conferir ordenação, pai incorreto e exclusões. Cobrir quatro tipos e rejeições sem mutação. | API-02 · AC-IOS-02 e AC-IOS-03 |
-| AC-API-03 | 01 | Comparar omissão, null, config parcial, position parcial e no-op em HTTP e banco. | API-02 · AC-IOS-03 |
-| AC-API-04 | 01 | Cobrir sete estados, 0, false, 300 e 301 s, futuro, fuso ausente e falha global. Conferir 200 parcial versus erro global. | API-03 · AC-IOS-04 |
-| AC-API-05 | 01 | Distinguir rejeição pré-commit, erro após persistência e resposta perdida. Conferir efeitos por ID e em banco isolado. | API-03 · AC-IOS-05 |
-| AC-API-06 | 02 | Correlacionar snapshots e eventos de uma fonte e medir consultas HTTP durante rajadas. | API-04 · AC-IOS-06 |
-| AC-API-07 | 03 | Ler widget antigo, salvar estilo, abrir em outro cliente, testar escrita legada e configuração inválida. | API-05 · AC-IOS-07 |
-| AC-API-08 | 04 | Mover vários itens, falhar antes do commit e conferir layout original. Exercitar IDs divergentes e resposta perdida. | API-06 · AC-IOS-08 |
-| AC-API-09 | 05 | Conferir médias conhecidas, bordas, lacunas, fonte offline, falha isolada, cliente antigo e custo com gráficos repetidos. | API-07 · AC-IOS-09 |
-
-Para validar SOL-01 faltam instalação, acesso, DDL e catálogo efetivos, fuso, fonte de ensaio e evidências HTTP/banco. Confirmar o schema efetivo da instalação perante a lacuna aberta EKM-GAP-0002. A eventual implementação depende da qualificação do recorte em ordem posterior. As avaliações de MQTT, estilo, lote e histórico pertencem aos incrementos seguintes. A demonstração solar não depende do fechamento dessas extensões.
-
-## 9. Decisões pendentes por incremento
-
-| Incremento | Decisão do Arquiteto |
-| --- | --- |
-| 01 | Confirmar a instalação e a fronteira de acesso pelo app. Decidir se o tratamento de confirmação incerta pelo app é suficiente para o percurso e se P-01 deve seguir como correção. Deliberar sobre a representação de config ilegível e os campos públicos de details diante dos achados DASH-007 e DASH-008. |
-| 02 | Após verificar a semântica dos eventos existentes, decidir o tratamento de qualquer lacuna material de identidade, ordenação ou representação que impeça reconciliar com o snapshot. |
-| 03 | Decidir P-03, os estilos e defaults expostos, a preservação de extensões em gravações legadas, o reset explícito e a necessidade de negociação de revisão. |
-| 04 | Decidir P-04, a política de colisões em escritas legadas e em lote, a concorrência entre editores e a fronteira de atomicidade entre estilo e layout. |
-| 05 | Decidir P-05, a exposição a clientes legados, os períodos, as agregações e o orçamento de pontos e frequência com base nas medições autorizadas. |
-
-A decisão sobre eventual revisão ou aceite da API v1 permanece vinculada à
-[transação histórica EKM-CHG-0005](../rfc/EKM-CHANGELOG.md#ekm-chg-0005--dashboard-api-v1).
-O registro desta autoria fica em
-[EKM-CHG-0010](../rfc/EKM-CHANGELOG.md#ekm-chg-0010--evolução-da-dashboard-api).
+| Critério | Resultado verificável | Cenários |
+| --- | --- | --- |
+| AC-API-01 | Criar dashboard e widget com 201 e IDs; cancelamento não envia escrita; reabrir recupera mesma configuração e leitura corrente. | SOL-01 S1–S6 |
+| AC-API-02 | Verificar as 12 operações, padrão global, ordenação, tipos, vínculos, cascata, pai incorreto e fonte ausente. | MAN-01 |
+| AC-API-03 | Omissão, null, objeto parcial, troca de tipo e no-op preservam ou alteram exatamente o estado previsto; rejeição é atômica. | MAN-02 |
+| AC-API-04 | Sete estados, zero, false, fronteira 300/301 s e fuso; HTTP 200 parcial distinto de falha global. | SOL-01 S7, MAN-03 |
+| AC-API-05 | Rejeição comprovada e resultado incerto distinguíveis; releitura sem POST automático e sem atribuir autoria por coincidência. | SOL-01 S7, MAN-07 |
+| AC-API-10 | Causa comprovada é distinguível; reset confirmado persiste defaults e preserva o cartão; falha preserva o registro. | MAN-04 |
+| AC-API-11 | Erros do Dashboard seguem Problem Details com contrato por tipo; respostas 2xx e demais domínios preservados. | MAN-05 |
+| AC-API-12 | Falha de preparação nos três caminhos deixa o banco íntegro; sucesso só depois de confirmação; perda pós-commit permanece reconciliável. | MAN-06, MAN-07 |
