@@ -21,6 +21,11 @@ integrar o contrato proposto. As extensões migram para o
 [planejamento](DASHBOARD-EVOLUTION-PLANNING.md). A análise 0.1 permanece
 histórica. [Relatório de autoria 0.2](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T185534Z-0.2-autoria.md).
 
+Complemento do Draft 0.2 sobre `201cfad`: incorporadas DC-04.1/04.2,
+DC-05.1/05.2/05.3 e DC-06.1. O contrato define `configUnreadable`, troca
+atômica com restauração, mapa de Problem Details e homologação por
+depurador isolado. [Relatório complementar](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T200154Z-0.2-autoria-complementar.md).
+
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
 **Estado:** Closed por decisão do Arquiteto em 30/11/2026. **Workflow:** Approved / Done 0.1; promoção para `main` autorizada.

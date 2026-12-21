@@ -14,8 +14,7 @@ configuração ilegível (DASH-005/007), alterar o formato de erros do Dashboard
 (DASH-008, §§8–9) e antecipar a preparação da resposta das três escritas
 identificadas (DASH-005/008, §§6.4, 7–9). Preserva as demais regras da v1 e
 seus critérios, ajustando AC-07/AC-10 quanto à representação de erro.
-O prefixo HTTP continua `/api/v1`. A entrada em vigor do formato novo
-depende da decisão de transição.
+O prefixo HTTP continua `/api/v1`. A substituição do formato é direta.
 
 ## 1. Entrega, autoridade e limites
 
@@ -97,37 +96,50 @@ com os demais widgets. Falha global produz 500/503, sem simular lista vazia.
 
 ### API-DC04 · Configuração ilegível
 
-Hoje o repositório substitui configuração ilegível por objeto vazio no
-modelo e mantém um marcador interno. O detalhe não expõe o marcador.
-`/data` pode retornar error, também usado por outras causas, ou
-capability_missing pela precedência da fonte ausente. Nenhuma dessas
-respostas isoladamente prova corrupção. Uma falha global ou transitória
-também não é evidência sobre o JSON armazenado.
+DC-04.1 (A). Cada widget no detalhe do dashboard e em `/data` expõe
+`configUnreadable`, booleano obrigatório somente de leitura, calculado
+ao ler a configuração armazenada, sem persistir o marcador. `true`
+confirma impossibilidade de interpretar o registro e `false` confirma
+leitura bem-sucedida. Ausência em resposta anterior significa diagnóstico
+desconhecido. O sinal independe dos sete estados e de sua precedência.
+`{}`, status error, erro de fuso e falha transitória não provam corrupção.
 
-A API deve expor evidência explícita e independente de status quando a
-leitura do registro comprovar que a configuração persistida não pode ser
-interpretada. **Proposta de forma pública, pendente de decisão:** acrescentar
-`configurationInvalid: true` ao widget do detalhe e de `/data` somente
-nesse caso. Exemplo de recorte de `/data`:
-`{"widgetId":31,"config":{},"configurationInvalid":true,"status":"capability_missing"}`.
-A ausência do marcador em resposta antiga ou inconclusiva não comprova
-integridade. O iOS deve preservar o cartão, posição e rascunho, permitir
-nova leitura e oferecer restauração confirmada ou exclusão quando a causa
-for comprovada. Causa indeterminada é indisponibilidade. Leituras e prévia
-preservam o registro, inclusive o JSON original.
+Exemplo de projeção com duas condições simultâneas:
+`{"widgetId":31,"config":{},"configUnreadable":true,"status":"capability_missing"}`.
 
-Após confirmação, PUT `{"config":null}` aplica os defaults efetivos do
-tipo sem mudar identidade, vínculo, título, posição ou ordem. O código v1
-já substitui a config em memória e limpa o marcador quando config está
-presente, mas valida integralmente referência, tipo, modo, posição e
-configuração. Fonte removida gera 404 CAPABILITY_NOT_FOUND, preserva o
-registro e impede reset isolado. Exclusão explícita continua disponível.
-Uma configuração ilegível substituída deve ser de fato persistida, ainda
-que a projeção substituta se compare igual aos defaults. Após êxito, o
-GET de detalhe mostra os defaults e deixa de sinalizar a causa. Rejeição
-preserva o registro. Resposta incerta exige releitura, conforme DC-01.
-A restauração independente de fonte ausente seria exceção à validação v1
-e depende do Arquiteto.
+DC-04.2 (C). Leituras, prévia e cancelamento preservam o registro original.
+A recuperação usa PUT do widget, após confirmação explícita.
+
+| Condição observada | Ação e resultado |
+| --- | --- |
+| Fonte presente, config ilegível | Reler, excluir explicitamente ou restaurar com `{"config":null}`. |
+| Fonte removida, config legível | Selecionar fonte compatível e enviar `{"capabilityId":95}`. A omissão de config conserva a configuração existente. |
+| Fonte removida, config ilegível | Explicar a perda e confirmar `{"capabilityId":95,"config":null}` em uma operação atômica. Exclusão explícita continua disponível. Reset isolado retorna 404 CAPABILITY_NOT_FOUND. |
+| Diagnóstico indeterminado | Informar indisponibilidade e permitir reler. Restauração por corrupção exige evidência. |
+
+Omitir config preserva a configuração anterior. Null restaura defaults
+efetivos. Um objeto substitui a configuração a partir dos defaults e
+aplica os membros enviados. Um objeto vazio também parte dos defaults
+e não serve para conservar configuração. Validar a fonte substituta,
+o tipo e os defaults, sem exigir a existência da fonte antiga quando
+o corpo informa a substituta. Rejeições preservam inclusive o JSON
+original. Manter widget, dashboard, tipo, título, ordem, posição,
+dimensões e demais campos não afetados.
+
+Exemplo de recorte do 200 após troca e restauração de gauge com os
+defaults dos seeds v1:
+`{"id":31,"dashboardId":7,"capabilityId":95,"config":{"unit":null,"min":0,"max":100,"warningFrom":null,"dangerFrom":null,"decimals":1}}`.
+Na releitura do detalhe, conferir os mesmos IDs, vínculo, defaults,
+posição preservada e `configUnreadable:false`. Em `/data`, o mesmo
+widget usa `widgetId:31`, com o sinal false mesmo se o valor estiver
+indisponível. Persistir a correção mesmo se a projeção substituta se
+comparar igual aos defaults. Confirmação perdida segue DC-01 e DA-12.
+
+Na baseline, MapWidget retém `ConfigurationInvalid` internamente e os
+DTOs ainda não o expõem. PrepareWidgetAsync seleciona a capability
+informada quando presente e DashboardWidget.Update repõe defaults e
+limpa o marcador com config:null. A recuperação e a persistência
+efetivas aguardam homologação.
 
 ### API-DC06 · Representação antes do commit
 
@@ -152,6 +164,13 @@ e cobrir toda preparação falível necessária à representação. Nenhum
 impedimento específico foi demonstrado por inspeção. Exceção requer evidência
 e decisão do Arquiteto. Transmissão após confirmação ainda pode falhar.
 
+DC-06.1 (B). O Implementador identifica e documenta procedimento
+reproduzível de indução manual pelo depurador em ambiente isolado para
+cada caminho. O Arquiteto executa a homologação. Sem meio seguro, manter
+o caso pendente, registrar a evidência ausente e devolver a questão
+ao Arquiteto. O recorte exclui mecanismos de injeção de falhas. O app
+não precisa identificar a fase interna da transação.
+
 ### DC-01 e DA-12 · Resultado incerto
 
 201 válido com representação confirma a criação mesmo se a recarga falhar.
@@ -160,7 +179,7 @@ resultado desconhecido, perda de resposta após gravação e erro inconclusivo
 exigem reler lista ou detalhe, sem reenvio automático. Apresentar presença
 ou ausência de possíveis correspondências. Mesmo uma coincidência única
 sem ID confiável não comprova autoria. Para outras mutações a comparação
-verifica o estado observado. Falha de releitura mantém incerteza.
+verifica o estado observado. Falha de releitura mantém incerteza. Um 500 ou 503 isolado não comprova rollback ao cliente.
 
 “Visualizar Dashboard” encerra a edição local com resultado desconhecido.
 “Verificar novamente” repete só a leitura. “Voltar à edição” mantém o
@@ -177,48 +196,69 @@ o início da resposta podem entregar outro formato ou nenhuma resposta.
 Preservar o cabeçalho Allow quando a aplicação gera 405. Rotas desconhecidas
 fora das famílias contratadas seguem o tratamento geral.
 
-A resposta tem mídia `application/problem+json`. Proposta contratual para os
-membros e identificadores abaixo, sujeita à decisão de transição e confirmação
-dos campos adicionais. `type` é obrigatório e identifica a condição por URI
-absoluta estável. `status` obrigatório repete o status HTTP. `title` obrigatório
-resume o tipo, estável salvo localização. `detail` é opcional, descreve a
-ocorrência com mensagem sanitizada e não é interpretado pelo cliente.
-`field` opcional, no topo, substitui `details.field` quando há caminho de
-campo público conhecido. Nunca ecoar chave arbitrária de query ou JSON.
-Proposta inicial omite `code`, `instance` e `traceId`. Adoção de qualquer um
-desses exige decisão explícita sobre necessidade, estabilidade e privacidade.
-Não expor credenciais, valores enviados, SQL, pilhas ou informações de outros
-recursos. `error`, `message` e `details` deixam de compor o envelope anterior.
-O cliente usa `type`, status HTTP e extensões documentadas. Tipos
-desconhecidos, corpo ausente ou formato de ingresso permitem tratamento
-genérico pelo status e manutenção da incerteza quando aplicável.
+DC-05.1 (B), DC-05.2 (C) e DC-05.3 (A). A aplicação substitui diretamente
+o envelope legado por `application/problem+json`. O Arquiteto confirmou
+ausência de consumidores operacionais do Dashboard. A substituição usa a
+rota existente, sem negociação de migração ou coexistência. Sucessos
+preservam as adições explícitas da DC-04.1 e falhas parciais mantêm 200.
 
-Mapa proposto. Cada código atual da tabela gera um tipo distinto com sufixo
-igual ao código em minúsculas e hífens (por exemplo, `invalid-widget-config`).
-A URI dos exemplos usa domínio reservado. A base HTTPS definitiva, de
-autoridade controlada, aguarda decisão e deve ser comum aos dois projetos.
+São obrigatórios `type` (identidade primária), `title` (título estável),
+`status` (igual ao HTTP emitido) e `code` (código de domínio no topo, em
+correspondência unívoca com type). `detail` é opcional e sanitizado.
+`field` fica no topo quando aplicável e identifica um campo público,
+como `config.max`. `traceId` fica no topo quando houver correlação
+existente e segura para exposição. Omitir `instance`. Preservar
+diagnóstico sem expor exceções internas, SQL, pilhas, segredos ou dados
+sensíveis. Não há nova infraestrutura de rastreamento nem tela exigida.
 
-| HTTP | Códigos atuais e condição | Campos adicionais |
-| --- | --- | --- |
-| 400 | INVALID_REQUEST para JSON ilegível, forma, tipo, campo, ID ou query inválidos. INVALID_DASHBOARD_NAME, INVALID_DASHBOARD_DESCRIPTION, INVALID_LAYOUT_TYPE, INVALID_DISPLAY_ORDER, INVALID_WIDGET_TITLE, INVALID_WIDGET_POSITION, INVALID_WIDGET_CONFIG, INVALID_DATA_MODE, INVALID_REFRESH_INTERVAL para validação semântica correspondente. | field se conhecido e seguro |
-| 404 | DASHBOARD_NOT_FOUND, WIDGET_NOT_FOUND, CAPABILITY_NOT_FOUND, DEVICE_NOT_FOUND, WIDGET_TYPE_NOT_FOUND. Widget alheio recebe o mesmo tipo de widget ausente, sem revelar o pai real. | Nenhum exigido |
-| 405 | METHOD_NOT_ALLOWED, método não aceito em rota contratada. | Nenhum |
-| 415 | UNSUPPORTED_MEDIA_TYPE, escrita sem mídia admitida. | Nenhum |
-| 422 | WIDGET_TYPE_DISABLED, INVALID_WIDGET_FOR_CAPABILITY, UNSUPPORTED_CAPABILITY_DATA_TYPE, DEVICE_CAPABILITY_MISMATCH. | field se conhecido |
-| 500 | INTERNAL_ERROR, falha inesperada que impede a resposta. | Nenhum |
-| 503 | DATA_SOURCE_UNAVAILABLE, persistência indisponível ou timeout classificado. | Nenhum |
+O cliente usa a URI completa, status HTTP e extensões documentadas.
+Title e detail são textos humanos. A URI é absoluta, em inglês e
+kebab-case, com barra final, sem identificadores de recurso ou ocorrência.
+Manter a mesma URI em todos os ambientes e entre versões de mesma
+semântica. O iOS não consulta o portal para interpretar o erro.
+A publicação das páginas é independente desta autoria.
+
+Mapa autoritativo da API. Cada linha identifica um tipo distinto.
+`field` é omitido quando não aplicável; `detail` e `traceId` seguem
+as condições acima.
+
+| Condição e caminho | HTTP | type | code | field |
+| --- | --- | --- | --- | --- |
+| Roteamento/filtro/binding, forma ou JSON inválidos | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-request/` | `INVALID_REQUEST` | campo público seguro, se conhecido |
+| Validação de dashboard | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-dashboard-name/` | `INVALID_DASHBOARD_NAME` | campo validado |
+| Validação de dashboard | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-dashboard-description/` | `INVALID_DASHBOARD_DESCRIPTION` | campo validado |
+| Validação de dashboard | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-layout-type/` | `INVALID_LAYOUT_TYPE` | campo validado |
+| Validação de dashboard | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-display-order/` | `INVALID_DISPLAY_ORDER` | campo validado |
+| Validação de widget | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-widget-title/` | `INVALID_WIDGET_TITLE` | campo validado |
+| Validação de widget | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-widget-position/` | `INVALID_WIDGET_POSITION` | campo validado |
+| Validação de widget | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-widget-config/` | `INVALID_WIDGET_CONFIG` | campo validado |
+| Validação de widget | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-data-mode/` | `INVALID_DATA_MODE` | campo validado |
+| Validação de widget | 400 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-refresh-interval/` | `INVALID_REFRESH_INTERVAL` | campo validado |
+| Aplicação, dashboard pai/detalhe ausente | 404 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/dashboard-not-found/` | `DASHBOARD_NOT_FOUND` | — |
+| Aplicação, widget ausente ou de outro pai | 404 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/widget-not-found/` | `WIDGET_NOT_FOUND` | — |
+| Descoberta ou vínculo, referência ausente | 404 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/capability-not-found/` | `CAPABILITY_NOT_FOUND` | — |
+| Descoberta ou vínculo, referência ausente | 404 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/device-not-found/` | `DEVICE_NOT_FOUND` | — |
+| Descoberta ou vínculo, referência ausente | 404 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/widget-type-not-found/` | `WIDGET_TYPE_NOT_FOUND` | — |
+| Roteamento, método não admitido em rota contratada, com Allow | 405 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/method-not-allowed/` | `METHOD_NOT_ALLOWED` | — |
+| Filtro/binding, mídia não admitida | 415 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/unsupported-media-type/` | `UNSUPPORTED_MEDIA_TYPE` | — |
+| Aplicação, tipo desabilitado ou incompatibilidade | 422 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/widget-type-disabled/` | `WIDGET_TYPE_DISABLED` | campo público seguro, se conhecido |
+| Aplicação, tipo desabilitado ou incompatibilidade | 422 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-widget-for-capability/` | `INVALID_WIDGET_FOR_CAPABILITY` | campo público seguro, se conhecido |
+| Aplicação, tipo desabilitado ou incompatibilidade | 422 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/unsupported-capability-data-type/` | `UNSUPPORTED_CAPABILITY_DATA_TYPE` | campo público seguro, se conhecido |
+| Aplicação, tipo desabilitado ou incompatibilidade | 422 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/device-capability-mismatch/` | `DEVICE_CAPABILITY_MISMATCH` | campo público seguro, se conhecido |
+| Aplicação, falha inesperada | 500 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/internal-error/` | `INTERNAL_ERROR` | — |
+| Persistência, indisponibilidade ou timeout classificado | 503 | `https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/data-source-unavailable/` | `DATA_SOURCE_UNAVAILABLE` | — |
 
 Exemplos independentes, cada linha um corpo JSON. A mídia é a mesma em todos.
 
 ```jsonl
-{"type":"https://api.example.com/problems/dashboard/invalid-widget-config","title":"Configuração de widget inválida","status":400,"field":"config"}
-{"type":"https://api.example.com/problems/dashboard/invalid-request","title":"Requisição inválida","status":400,"detail":"O corpo deve ser um objeto JSON válido."}
-{"type":"https://api.example.com/problems/dashboard/widget-not-found","title":"Widget não encontrado","status":404}
-{"type":"https://api.example.com/problems/dashboard/invalid-widget-for-capability","title":"Visualização incompatível","status":422,"field":"widgetType"}
-{"type":"https://api.example.com/problems/dashboard/method-not-allowed","title":"Método não permitido","status":405}
-{"type":"https://api.example.com/problems/dashboard/unsupported-media-type","title":"Mídia não suportada","status":415}
-{"type":"https://api.example.com/problems/dashboard/internal-error","title":"Falha interna","status":500}
-{"type":"https://api.example.com/problems/dashboard/data-source-unavailable","title":"Fonte de dados indisponível","status":503}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-widget-config/","title":"Configuração de widget inválida","status":400,"field":"config.max","code":"INVALID_WIDGET_CONFIG"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-request/","title":"Requisição inválida","status":400,"detail":"O corpo deve ser um objeto JSON válido.","code":"INVALID_REQUEST"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/widget-not-found/","title":"Widget não encontrado","status":404,"code":"WIDGET_NOT_FOUND"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/invalid-widget-for-capability/","title":"Visualização incompatível","status":422,"field":"widgetType","code":"INVALID_WIDGET_FOR_CAPABILITY"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/method-not-allowed/","title":"Método não permitido","status":405,"code":"METHOD_NOT_ALLOWED"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/unsupported-media-type/","title":"Mídia não suportada","status":415,"code":"UNSUPPORTED_MEDIA_TYPE"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/internal-error/","title":"Falha interna","status":500,"code":"INTERNAL_ERROR"}
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/data-source-unavailable/","title":"Fonte de dados indisponível","status":503,"code":"DATA_SOURCE_UNAVAILABLE"}
 ```
 
 O checkout usa ASP.NET Core MVC em net9.0 e Newtonsoft. MVC oferece
@@ -230,20 +270,18 @@ Dashboard. Configurar tratamento global para resolver apenas essa família
 pode afetar outros domínios. Preservar o pipeline geral e demonstrar
 isolamento. [Referência ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/error-handling?view=aspnetcore-9.0).
 
-A mudança é incompatível com consumidores do envelope `error.code`.
-A suíte HTTP Dashboard tem contrato próprio. Identificar consumidores
-ativos antes da publicação e confirmar o parser iOS. Proposta de transição:
-publicação coordenada após confirmar que consumidores ativos suportam o
-novo formato. Se precisar coexistir, decidir separadamente negociação ou
-versão. Esta revisão não presume migração concluída, dupla emissão ou nova
-versão HTTP.
+Leitores de `error.code` e `error.details.field` precisam ler
+`code` e `field` no topo e usar `type` como identidade primária.
+A suíte HTTP Dashboard conserva contrato próprio e suas expectativas
+legadas exigem adequação posterior em atuação própria. Quando o ingresso
+emitir corpo divergente ou houver falha de transporte, o cliente trata
+o status disponível e preserva a incerteza sobre persistência.
 
 ## 5. Critérios de aceite
 
 Todos pendentes. Aplicam-se à revisão integral. O
 [roteiro manual e matriz](../rfc/DASHBOARD-0.2-HOMOLOGACAO.md) especificam
-verificação de API e aceite integrado. Aprovação de opções contratuais
-pendentes é condição para homologar os critérios que dependem delas.
+verificação de API e aceite integrado. A viabilidade do procedimento de depuração continua por demonstrar.
 
 | Critério | Resultado verificável | Cenários |
 | --- | --- | --- |
@@ -252,6 +290,6 @@ pendentes é condição para homologar os critérios que dependem delas.
 | AC-API-03 | Omissão, null, objeto parcial, troca de tipo e no-op preservam ou alteram exatamente o estado previsto; rejeição é atômica. | MAN-02 |
 | AC-API-04 | Sete estados, zero, false, fronteira 300/301 s e fuso; HTTP 200 parcial distinto de falha global. | SOL-01 S7, MAN-03 |
 | AC-API-05 | Rejeição comprovada e resultado incerto distinguíveis; releitura sem POST automático e sem atribuir autoria por coincidência. | SOL-01 S7, MAN-07 |
-| AC-API-10 | Causa comprovada é distinguível; reset confirmado persiste defaults e preserva o cartão; falha preserva o registro. | MAN-04 |
+| AC-API-10 | Sinal booleano distingue causa comprovada. Troca e restauração respeitam todas as combinações da DC-04, preservando registro em rejeição ou falha pré-commit. | MAN-04 |
 | AC-API-11 | Erros do Dashboard seguem Problem Details com contrato por tipo; respostas 2xx e demais domínios preservados. | MAN-05 |
 | AC-API-12 | Falha de preparação nos três caminhos deixa o banco íntegro; sucesso só depois de confirmação; perda pós-commit permanece reconciliável. | MAN-06, MAN-07 |

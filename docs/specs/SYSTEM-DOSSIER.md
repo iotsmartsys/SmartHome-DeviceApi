@@ -177,7 +177,7 @@ das evidências por domínio permanecem registradas em `EKM-GAP-0003`.
 | Capabilities | Código | Inventoried | Inclui tipos, histórico e relações |
 | Capability Types por id | `SHD-CAPABILITY-TYPE-ID-001@0.2` | Mapped | Versão 0.2 Done por decisão humana; build aprovado, validação e testes aceitos pelo Arquiteto |
 | Dashboard API v1 | `SHD-DASHBOARD-API-V1-001@0.3` | Mapped | Entrega anterior rejeitada; reimplementação conforme precedentes e build para Revisão; schema não aplicado e aceite operacional pendente |
-| Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.2](DASHBOARD-API-EVOLUTION.md) | Draft | Manutenção básica, recuperação de config, Problem Details e preparação pré-commit. SOL-01 integra a homologação. Análise integral e qualificação pendentes. |
+| Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.2](DASHBOARD-API-EVOLUTION.md) | Draft | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. SOL-01 integra a homologação. Análise integral e qualificação pendentes. |
 | Settings | Código e queries | Mapped | Abrange settings globais, específicos e efetivos |
 | Properties | Código | Inventoried | Escopo por device |
 | Groups | `SHD-GROUPS-MAINTENANCE-SUPPORT-001@0.1` e código | Mapped | Contrato administrativo concluído e validado por decisão do Arquiteto; mantém relações com capabilities |
