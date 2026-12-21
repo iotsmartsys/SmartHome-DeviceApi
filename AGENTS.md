@@ -47,6 +47,7 @@ autorização própria.
 
 Contrato aprovado: [SHD-ENGINEERING-001@0.1](docs/rfc/REPOSITORY-ENGINEERING-CONTRACT.md).
 Estado, avaliação e decisão humana: [Repository Readiness](docs/rfc/REPOSITORY-READINESS.md).
+Exceção experimental vigente para manutenção básica integral do Dashboard Device API: [decisão e registro operacional](docs/rfc/EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api).
 Adoção/habilitação EKOM 5.0 aprovada em 23/09/2026 para capabilities e dependências
 materiais necessárias ao estado do ar-condicionado: inclusão, value, PATCH,
 consultas, Core, conversões, persistência, DI e falhas específicas. Não inferir

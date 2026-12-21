@@ -36,6 +36,32 @@ classificou o snapshot 2388d1d como Ready. Homologação manual e
 qualificação do recorte permanecem pendentes.
 [Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T222957Z-0.3-autoria-dc-01.1.md).
 
+### Decisão experimental do Arquiteto — Dashboard Device API
+
+Em 21/12/2026, o Arquiteto revogou experimentalmente a exigência de
+Repository Readiness para a construção integral da manutenção básica do
+Dashboard nos dois projetos, incluindo dependências compartilhadas estritamente
+necessárias e revisões desta entrega. A exceção vale durante implementação,
+revisão, correções, integração, homologação manual e encerramento, até o
+encerramento/cancelamento ou nova decisão explícita. Não alcança outras
+funcionalidades, incrementos futuros ou EKOM em geral.
+
+Os diagnósticos anteriores, inclusive Not Ready, permanecem históricos e
+inalterados. A decisão retira seu efeito impeditivo somente neste escopo, sem
+qualificar o repositório ou ampliar SHD-ENGINEERING-001@0.1. Ficam dispensadas
+extensão focal, nova avaliação, classificação Ready e habilitação motivadas
+exclusivamente por Repository Readiness. Regras independentes, especificação,
+revisão de código, aceite e homologação manual pelo Arquiteto permanecem
+aplicáveis. A regra comum permite ao Arquiteto ordenar explicitamente a
+implementação da revisão sem promoção documental separada; esta decisão de
+revogação não é essa ordem.
+
+Esta decisão aplica-se a EKM-CHG-0010, SHD-DASHBOARD-API-EVOLUTION-001@0.3,
+análise Ready no snapshot 2388d1d, com base no diagnóstico 8405924. Evidências
+de dificuldades reais de orientação ou preparo serão registradas brevemente
+nos registros normais da entrega, com impacto, resolução e referências
+disponíveis. A retrospectiva ao encerramento não condiciona o aceite funcional.
+
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
 **Estado:** Closed por decisão do Arquiteto em 30/11/2026. **Workflow:** Approved / Done 0.1; promoção para `main` autorizada.
