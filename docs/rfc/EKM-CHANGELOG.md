@@ -32,7 +32,7 @@ esperado do consumidor e ao aceite integrado de POST incerto. S7 e
 MAN-07 verificam aviso, rascunho e nova confirmação explícita sem
 releitura obrigatória. O Ready permanece vinculado a 966c4a6.
 Análise da nova revisão e homologação manual pendentes.
-[Relatório de autoria](../docs/reports/DASHBOARD-API-EVOLUTION/2026-12-21T222957Z-0.3-autoria-dc-01.1.md).
+[Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T222957Z-0.3-autoria-dc-01.1.md).
 
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
