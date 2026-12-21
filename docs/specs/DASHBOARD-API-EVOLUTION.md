@@ -4,11 +4,11 @@
 
 **Classe da fonte:** Normativa (proposta em rascunho)
 
-**Versão:** 0.2
+**Versão:** 0.3
 
 **Estado do workflow:** Rascunho [`Draft`]
 
-**Relação normativa:** Substitui a revisão documental 0.1 desta especificação.
+**Relação normativa:** Substitui a revisão documental 0.2 desta especificação. A DC-01.1 substitui a parte da DC-01 e da DA-12 sobre criação sem confirmação.
 Emenda [SHD-DASHBOARD-API-V1-001@0.3](DASHBOARD-API-V1.md) para sinalizar
 configuração ilegível (DASH-005/007), alterar o formato de erros do Dashboard
 (DASH-008, §§8–9) e antecipar a preparação da resposta das três escritas
@@ -25,7 +25,7 @@ O aceite integrado reúne Device API e iOS. As extensões foram transferidas
 para o [planejamento](../rfc/DASHBOARD-EVOLUTION-PLANNING.md).
 
 DA-01 a DA-15 permanecem como direção de produto, conforme a autoria 0.1
-(`fab2495`). Sua disposição nesta entrega, com as DC-01 a DC-07, consta no
+(`fab2495`). Sua disposição nesta entrega, com as DC-01 a DC-07 e a DC-01.1, consta no
 [roteiro e matriz](../rfc/DASHBOARD-0.2-HOMOLOGACAO.md). Usar o ingresso e o
 acesso vigentes, o conjunto global por instalação e zero ou um padrão global.
 Navegação e última seleção são locais. O cliente usa largura, altura e ordem
@@ -37,8 +37,9 @@ Preservar controller/modelo HTTP → Core → repositório Dapper → MySQL.
 [Contrato de engenharia 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) e
 [Repository Readiness](../rfc/REPOSITORY-READINESS.md) delimitam a habilitação
 vigente, que exclui Dashboard. A análise 0.1 (`148a29d`) é histórica.
-O parecer sobre a API existente precede DC-05 e DC-06. A revisão atual
-requer análise integral e eventual qualificação em atuações próprias.
+O [parecer Ready da revisão 0.2](../reports/DASHBOARD-API-EVOLUTION/analysis/2026-12-21T210050Z-0.2-0a643464-bedb-4961-a048-69f649f23d89-implementability-analysis.md)
+aplica-se ao snapshot `966c4a6b5ce2eda5fdf38ec113ae014933c5d762`. A revisão
+0.3 requer análise própria. A qualificação do recorte é atuação separada.
 
 DC-07 prevê homologação estritamente manual pelo Arquiteto. Nenhum artefato
 de teste automatizado integra o recorte. Evidências operacionais permanecem
@@ -171,20 +172,29 @@ o caso pendente, registrar a evidência ausente e devolver a questão
 ao Arquiteto. O recorte exclui mecanismos de injeção de falhas. O app
 não precisa identificar a fase interna da transação.
 
-### DC-01 e DA-12 · Resultado incerto
+### DC-01, DC-01.1 e DA-12 · Resultado incerto
 
-201 válido com representação confirma a criação mesmo se a recarga falhar.
-Rejeição comprovada preserva o rascunho. Timeout após envio, commit de
-resultado desconhecido, perda de resposta após gravação e erro inconclusivo
-exigem reler lista ou detalhe, sem reenvio automático. Apresentar presença
-ou ausência de possíveis correspondências. Mesmo uma coincidência única
-sem ID confiável não comprova autoria. Para outras mutações a comparação
-verifica o estado observado. Falha de releitura mantém incerteza. Um 500 ou 503 isolado não comprova rollback ao cliente.
+**Criação de dashboard ou widget (DC-01.1).** Um 201 válido com representação
+e ID confirma a criação. Se a atualização seguinte falhar, o app permite
+repetir a leitura sem repetir o POST. Rejeição comprovada preserva o
+rascunho. Quando a resposta se perde ou é inconclusiva, o app preserva o
+rascunho e informa a incerteza e o risco de duplicação. Texto sugerido:
+“Não foi possível confirmar a criação. Tentar novamente poderá gerar um
+item duplicado.”
 
-“Visualizar Dashboard” encerra a edição local com resultado desconhecido.
-“Verificar novamente” repete só a leitura. “Voltar à edição” mantém o
-rascunho. Nova criação exige verificação do estado persistido, aviso de
-possível duplicação e ação explícita do usuário.
+Cada nova confirmação explícita do usuário dispara um novo POST, que pode
+criar outro registro. Não há reenvio automático, busca ou contagem de
+candidatos, ações especiais de reconciliação, releitura obrigatória ou
+confirmação adicional. A atualização normal da tela segue disponível.
+O app desconhece o estado da transação. O POST mantém o contrato existente,
+sem deduplicação, chave de idempotência ou rota adicional.
+
+**PUT e DELETE (DC-01 e DA-12).** Em resultado incerto, reler o detalhe ou a
+lista aplicável, inclusive após perda da confirmação do PUT combinado.
+Comparar os campos pretendidos ou a ausência do recurso com o estado
+observado, sem inferir autoria nem reenviar automaticamente. Falha de
+releitura mantém a incerteza. Um 500 ou 503 isolado não demonstra rollback
+em nenhuma escrita.
 
 ## 4. API-DC05 · Problem Details do Dashboard
 
@@ -289,7 +299,7 @@ verificação de API e aceite integrado. A viabilidade do procedimento de depura
 | AC-API-02 | Verificar as 12 operações, padrão global, ordenação, tipos, vínculos, cascata, pai incorreto e fonte ausente. | MAN-01 |
 | AC-API-03 | Omissão, null, objeto parcial, troca de tipo e no-op preservam ou alteram exatamente o estado previsto; rejeição é atômica. | MAN-02 |
 | AC-API-04 | Sete estados, zero, false, fronteira 300/301 s e fuso; HTTP 200 parcial distinto de falha global. | SOL-01 S7, MAN-03 |
-| AC-API-05 | Rejeição comprovada e resultado incerto distinguíveis; releitura sem POST automático e sem atribuir autoria por coincidência. | SOL-01 S7, MAN-07 |
+| AC-API-05 | Distinguir rejeição comprovada, 201 confirmado e criação incerta. Na incerteza, preservar rascunho, avisar do risco de duplicação e permitir novo POST somente por confirmação explícita, sem verificação prévia obrigatória. Repetir só a leitura após falha de atualização de um 201 confirmado. Para PUT/DELETE incertos, reler sem reenvio automático nem inferência de autoria. | SOL-01 S7, MAN-07 |
 | AC-API-10 | Sinal booleano distingue causa comprovada. Troca e restauração respeitam todas as combinações da DC-04, preservando registro em rejeição ou falha pré-commit. | MAN-04 |
 | AC-API-11 | Erros do Dashboard seguem Problem Details com contrato por tipo; respostas 2xx e demais domínios preservados. | MAN-05 |
-| AC-API-12 | Falha de preparação nos três caminhos deixa o banco íntegro; sucesso só depois de confirmação; perda pós-commit permanece reconciliável. | MAN-06, MAN-07 |
+| AC-API-12 | Falha de preparação nos três caminhos deixa o banco íntegro; sucesso só depois de confirmação; perda pós-commit é verificada com evidência independente e tratamento no cliente conforme a operação. | MAN-06, MAN-07 |

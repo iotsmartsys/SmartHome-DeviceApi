@@ -1,8 +1,8 @@
-# Dashboard 0.2 — Rastreabilidade e homologação manual
+# Dashboard 0.3 — Rastreabilidade e homologação manual
 
 **Classe da fonte:** Roteiro operacional
 
-Vinculado à [especificação 0.2](../specs/DASHBOARD-API-EVOLUTION.md).
+Vinculado à [especificação 0.3](../specs/DASHBOARD-API-EVOLUTION.md).
 Execução pelo Arquiteto. Usar ambiente isolado, dados sintéticos e registros
 sanitizados. Registrar versões de API e app, instalação, IDs, HTTP, tela e
 estado persistido conforme o cenário. A verificação própria da API usa HTTP
@@ -15,7 +15,7 @@ observações, sem limiares de aceite.
 | Origem e decisão | Disposição 0.2 | Aceite e cenário |
 | --- | --- | --- |
 | API-01/02, DA-01 a DA-04, DA-15, DC-02/03 | Preservados acesso, conjunto global, manutenção, layout/dimensões v1 e seleção local. DA-15 aplica entrega fechada integral. | AC-API-01/02/03, SOL-01, MAN-01/02 |
-| API-03, DA-11/12, DC-01 | Preservadas qualidade, precedência e reconciliação. | AC-API-04/05, S7, MAN-03/07 |
+| API-03, DA-11/12, DC-01, DC-01.1 | Qualidade e precedência preservadas. Criação incerta permite nova tentativa explícita após aviso de risco. PUT/DELETE incertos preservam releitura. | AC-API-04/05, S7, MAN-03/07 |
 | DASH-007, config ilegível, DC-04 | DC-04.1 (A) e DC-04.2 (C) fecham o sinal e a recuperação por combinação de fonte e config. | AC-API-10, MAN-04 |
 | DASH-008, details limitado, DC-05 | DC-05.1 (B), DC-05.2 (C) e DC-05.3 (A) fecham URI, campos e troca direta. | AC-API-11, MAN-05 |
 | API-03/P-01, DASH-008, DC-06 | DC-06.1 (B) define depurador isolado para comprovar rollback nas três escritas. | AC-API-12, MAN-06/07 |
@@ -41,7 +41,7 @@ Preparar os ensaios S7 separadamente para preservar evidência.
 | S4 API-02 | Prévia 0–16 V, uma casa | Visualizar e cancelar. Tráfego sem POST de widget e pai continua vazio. | — | — | Pendente |
 | S5 API-02/DC06 | Persistir escala e posição 0/0/1/1 | Repetir e confirmar uma vez. 201 com ID no corpo, config efetiva e Location do pai. | — | — | Pendente |
 | S6 API-02/03 | Recuperar identidade e leitura | Fechar e reabrir. Conferir IDs, fonte, posição, escala, unidade herdada e leitura corrente em /data. | — | — | Pendente |
-| S7 API-03/DC01 | Diferenciar zero, offline e criação incerta | Fornecer zero válido, depois simular offline em ensaio separado. Conferir 0 versus null/offline. Separadamente observar resposta perdida conforme MAN-07 e as três ações de reconciliação. “Visualizar Dashboard” encerra com resultado desconhecido, “Verificar novamente” só relê e “Voltar à edição” preserva o rascunho. Sem reenvio automático. | — | — | Pendente |
+| S7 API-03/DC-01.1 | Diferenciar zero, offline e criação incerta | Fornecer zero válido e observar offline em ensaio separado. Conferir 0 versus null/offline. Em ensaio de criação conforme MAN-07, perder a confirmação e observar aviso de incerteza e risco de duplicação, rascunho preservado e ausência de POST automático. Confirmar nova tentativa e observar um novo POST sem releitura obrigatória nem confirmação adicional. | — | — | Pendente |
 
 ## Verificação própria da API
 
@@ -59,7 +59,7 @@ faltante. Nenhum ponto de injeção está contratado.
 | MAN-04 API-DC04 | Fixtures e casos A–G abaixo | Comparar detalhe, /data e JSON original no banco, observando sinal independente dos sete estados. | — | — | Pendente |
 | MAN-05 API-DC05 | Rotas de todas as famílias, corpo inválido e snapshots de endpoints não Dashboard | Conferir cada tipo do mapa em roteamento, binding, aplicação e persistência. Capturar status, mídia, URI completa, code, title, field aplicável, traceId seguro existente e ausência de instance. Conferir Allow no 405, sanitização e distinção de respostas do ingresso. Conferir sucessos e 200 parcial. Comparar sucessos e erros em outros domínios, incluindo Groups. | — | — | Pendente |
 | MAN-06 API-DC06 | Três ensaios com depurador conforme tabela abaixo | Comprovar falha tratada durante preparação e rollback por resposta HTTP, fase observada e leitura independente após término. | — | — | Pendente |
-| MAN-07 DC01/DC06 | Criação com possível perda da resposta; incluir item semelhante e ensaio de releitura falha | Se ambiente permitir perda controlada após gravação, confrontar ausência de confirmação no cliente com registro por ID no banco. Sem mecanismo comprovado, registrar fase e efeito como evidência faltante. 201 válido com ID confirma a criação mesmo com falha de recarga. Um 500 ou 503 isolado não prova rollback. Releitura mostra candidatos sem atribuir autoria; falha mantém incerteza. Verificar novamente só lê. Nova criação depende de verificação, aviso e ação explícita. | — | — | Pendente |
+| MAN-07 DC-01/DC-01.1/DC-06 | Confirmação de POST, PUT e DELETE em ensaios separados | Executar as variantes abaixo com dados sintéticos. Confrontar o efeito persistido e o que o cliente observou. | — | — | Pendente |
 
 ### MAN-04 · Recuperação por condição
 
@@ -98,3 +98,28 @@ ao Arquiteto. O cenário de perda após commit é MAN-07.
 | MAN-06A | PUT dashboard com isDefault:true em dashboard diferente do padrão atual | Ambos os registros, flags de padrão e timestamps permanecem iguais ao snapshot. | — | — | Pendente |
 | MAN-06B | POST widget compatível em pai conhecido | Composição anterior intacta, nenhuma inserção persistida e pai intacto. Continuidade dos IDs não é evidência de rollback. | — | — | Pendente |
 | MAN-06C | PUT widget com config diferente. Repetir com troca e reset de MAN-04G. | JSON, vínculo, posição, ordem e timestamps iguais ao snapshot. | — | — | Pendente |
+
+
+### MAN-07 · Confirmação e resposta perdida
+
+- **Criação incerta.** Ensaiar POST de dashboard e de widget separadamente. Se
+  houver meio controlado, perder a resposta após a gravação e registrar
+  ausência de confirmação no cliente. O Arquiteto verifica a gravação por
+  ID no banco, com snapshot independente antes da nova tentativa. Observar
+  aviso de incerteza e de possível duplicação, rascunho preservado e tráfego
+  sem reenvio automático. Confirmar novamente sem releitura obrigatória ou
+  confirmação adicional. Observar um novo POST. Registrar o efeito da
+  tentativa, com ou sem duplicação. A existência de duplicata não é condição
+  de aceite. A evidência por ID pertence à homologação.
+- **Criação confirmada ou rejeitada.** Receber 201 válido com representação e
+  ID, provocar falha na atualização seguinte e observar que uma nova leitura
+  não repete o POST. Em rejeição comprovada, conferir rascunho preservado e
+  ausência de gravação. Um 500 ou 503 isolado não comprova rollback.
+- **PUT e DELETE incertos.** Perder a confirmação em ensaios separados,
+  incluindo o PUT combinado de troca de fonte e reset. Reler lista ou
+  detalhe, comparar campos ou ausência do recurso e registrar o estado
+  observado sem atribuir autoria. Em falha de releitura, observar que a
+  incerteza persiste e que não há reenvio automático.
+
+Se faltar meio seguro de produzir ou distinguir a fase da perda, registrar
+a evidência faltante e manter o caso pendente.

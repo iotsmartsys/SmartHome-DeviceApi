@@ -2,7 +2,7 @@
 
 ## EKM-CHG-0010 — Evolução da Dashboard API
 
-**Estado:** Open. **Workflow:** Draft 0.2.
+**Estado:** Open. **Workflow:** Draft 0.3.
 
 O Arquiteto autorizou a autoria de
 SHD-DASHBOARD-API-EVOLUTION-001@0.1 (histórico em `fab2495`)
@@ -14,7 +14,7 @@ recorte dependem de ordens posteriores.
 
 [Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T150744Z-0.1-autoria.md).
 
-A [revisão 0.2](../specs/DASHBOARD-API-EVOLUTION.md) contrata manutenção básica integral conforme DC-01 a DC-07.
+A revisão 0.2, registrada em `966c4a6`, contratou manutenção básica integral conforme DC-01 a DC-07.
 SOL-01 integra a [homologação manual](DASHBOARD-0.2-HOMOLOGACAO.md).
 Config ilegível, Problem Details e preparação anterior ao commit passam a
 integrar o contrato proposto. As extensões migram para o
@@ -25,6 +25,14 @@ Complemento do Draft 0.2 sobre `201cfad`: incorporadas DC-04.1/04.2,
 DC-05.1/05.2/05.3 e DC-06.1. O contrato define `configUnreadable`, troca
 atômica com restauração, mapa de Problem Details e homologação por
 depurador isolado. [Relatório complementar](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T200154Z-0.2-autoria-complementar.md).
+
+A [revisão 0.3](../specs/DASHBOARD-API-EVOLUTION.md) incorpora DC-01.1
+após o Ready da 0.2. A mudança normativa se limita ao comportamento
+esperado do consumidor e ao aceite integrado de POST incerto. S7 e
+MAN-07 verificam aviso, rascunho e nova confirmação explícita sem
+releitura obrigatória. O Ready permanece vinculado a 966c4a6.
+Análise da nova revisão e homologação manual pendentes.
+[Relatório de autoria](../docs/reports/DASHBOARD-API-EVOLUTION/2026-12-21T222957Z-0.3-autoria-dc-01.1.md).
 
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
