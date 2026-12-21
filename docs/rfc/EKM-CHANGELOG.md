@@ -1,5 +1,19 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0010 — Evolução da Dashboard API
+
+**Estado:** Open. **Workflow:** Draft 0.1.
+
+O Arquiteto autorizou a autoria de
+[SHD-DASHBOARD-API-EVOLUTION-001@0.1](../specs/DASHBOARD-API-EVOLUTION.md)
+e aprovou a estratégia experimental de entregas funcionais progressivas,
+com SOL-01 como primeiro percurso do incremento 01. A revisão preserva a
+autoridade e o histórico da v1 em EKM-CHG-0005. P-01, P-03, P-04 e P-05
+aguardam decisão por incremento. A análise formal e a qualificação do
+recorte dependem de ordens posteriores.
+
+[Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T150744Z-0.1-autoria.md).
+
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
 **Estado:** Closed por decisão do Arquiteto em 30/11/2026. **Workflow:** Approved / Done 0.1; promoção para `main` autorizada.
