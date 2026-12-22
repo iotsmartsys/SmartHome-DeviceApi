@@ -68,10 +68,10 @@ public class DashboardController(ILogger<DashboardController> logger) : Controll
         [FromServices] IDashboardService service, [FromServices] IDashboardDataResolver resolver, CancellationToken cancellationToken)
     {
         logger.LogInformation("Received data request for dashboard {DashboardId}", dashboardId);
-        var dashboard = await service.GetByIdAsync(dashboardId, cancellationToken, logDataQuery: true);
-        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken, logDataQuery: true)).ToDictionary(capability => capability.CapabilityId);
+        var dashboard = await service.GetByIdAsync(dashboardId, cancellationToken);
+        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken)).ToDictionary(capability => capability.CapabilityId);
         logger.LogInformation("Indexed {CapabilityCount} current capability rows for dashboard {DashboardId}", capabilities.Count, dashboardId);
-        var types = await service.GetWidgetTypesAsync(cancellationToken, logDataQuery: true);
+        var types = await service.GetWidgetTypesAsync(cancellationToken);
         logger.LogInformation("Loaded {WidgetTypeCount} widget types for dashboard {DashboardId}", types.Count(), dashboardId);
         var now = DateTimeOffset.UtcNow;
         var widgets = dashboard.Widgets.Select(widget =>

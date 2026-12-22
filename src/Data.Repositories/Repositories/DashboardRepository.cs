@@ -24,18 +24,16 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         return dashboards;
     }
 
-    public async Task<Dashboard?> GetByIdAsync(long id, CancellationToken cancellationToken, bool logDataQuery = false)
+    public async Task<Dashboard?> GetByIdAsync(long id, CancellationToken cancellationToken)
     {
         var command = new CommandDefinition(DashboardQuery.GetById, new { id }, transaction: transaction, cancellationToken: cancellationToken);
-        if (logDataQuery) logger.LogInformation("Querying MySQL for dashboard {DashboardId} using {Query}", id, nameof(DashboardQuery.GetById));
+        logger.LogDebug("Querying MySQL for dashboard {DashboardId} using {Query}", id, nameof(DashboardQuery.GetById));
         var dashboard = await connection.QuerySingleOrDefaultAsync<Dashboard>(command);
-        if (logDataQuery) logger.LogInformation("MySQL dashboard {DashboardId} found={DashboardFound}", id, dashboard is not null);
         if (dashboard is null) return null;
-        if (logDataQuery) logger.LogInformation("Querying MySQL widgets for dashboard {DashboardId} using {Query}", id, nameof(DashboardWidgetQuery.GetByDashboardId));
+        logger.LogDebug("Querying MySQL widgets for dashboard {DashboardId} using {Query}", id, nameof(DashboardWidgetQuery.GetByDashboardId));
         var widgets = await connection.QueryAsync<DashboardWidgetRow>(new CommandDefinition(
             DashboardWidgetQuery.GetByDashboardId, new { dashboardId = id }, transaction: transaction, cancellationToken: cancellationToken));
-        dashboard.Widgets = widgets.Select(row => MapWidget(row, logDataQuery)).ToArray();
-        if (logDataQuery) logger.LogInformation("Loaded {WidgetCount} widgets for dashboard {DashboardId}", dashboard.Widgets.Count(), id);
+        dashboard.Widgets = widgets.Select(MapWidget).ToArray();
         return dashboard;
     }
 
@@ -284,10 +282,10 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         await connection.ExecuteAsync(command);
     }
 
-    public async Task<IEnumerable<DashboardWidgetType>> GetWidgetTypesAsync(CancellationToken cancellationToken, bool logDataQuery = false)
+    public async Task<IEnumerable<DashboardWidgetType>> GetWidgetTypesAsync(CancellationToken cancellationToken)
     {
         var command = new CommandDefinition(DashboardWidgetTypeQuery.GetAllWidgetTypes, transaction: transaction, cancellationToken: cancellationToken);
-        if (logDataQuery) logger.LogInformation("Querying MySQL widget types using {Query}", nameof(DashboardWidgetTypeQuery.GetAllWidgetTypes));
+        logger.LogDebug("Querying MySQL widget types using {Query}", nameof(DashboardWidgetTypeQuery.GetAllWidgetTypes));
         var rows = await connection.QueryAsync<DashboardWidgetTypeRow>(command);
         return rows.Select(row =>
         {
@@ -297,11 +295,11 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }).OrderBy(type => type.Code, StringComparer.Ordinal).ToArray();
     }
 
-    public async Task<IEnumerable<DashboardCapability>> GetCapabilitiesAsync(CancellationToken cancellationToken, bool logDataQuery = false)
+    public Task<IEnumerable<DashboardCapability>> GetCapabilitiesAsync(CancellationToken cancellationToken)
     {
         var command = new CommandDefinition(DashboardCapabilityQuery.GetOrdered, transaction: transaction, cancellationToken: cancellationToken);
-        if (logDataQuery) logger.LogInformation("Querying MySQL current readings from Capabilities.Value and Capabilities.UpdatedAt using {Query}", nameof(DashboardCapabilityQuery.GetOrdered));
-        return await connection.QueryAsync<DashboardCapability>(command);
+        logger.LogDebug("Querying MySQL current readings from Capabilities.Value and Capabilities.UpdatedAt using {Query}", nameof(DashboardCapabilityQuery.GetOrdered));
+        return connection.QueryAsync<DashboardCapability>(command);
     }
 
     public Task<DashboardCapability?> GetCapabilityByIdAsync(int id, CancellationToken cancellationToken)
@@ -313,18 +311,15 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
 
     private static DashboardExceptionDomain Missing(string code) => new(code, "Recurso não encontrado.");
 
-    private DashboardWidget MapWidget(DashboardWidgetRow row) => MapWidget(row, false);
-
-    private DashboardWidget MapWidget(DashboardWidgetRow row, bool logDataQuery)
+    private DashboardWidget MapWidget(DashboardWidgetRow row)
     {
         try { row.Config = ReadConfig(row.ConfigJson); }
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException or FormatException or OverflowException)
         {
             row.Config = new DashboardWidgetConfig();
             row.ConfigurationInvalid = true;
-            if (logDataQuery)
-                logger.LogWarning(exception, "DASH-DATA-001: Stored configuration for dashboard {DashboardId} widget {WidgetId} is unreadable; continuing with an empty configuration and configUnreadable=true",
-                    row.DashboardId, row.Id);
+            logger.LogWarning(exception, "DASH-DATA-001: Stored configuration for dashboard {DashboardId} widget {WidgetId} is unreadable; continuing with an empty configuration and configUnreadable=true",
+                row.DashboardId, row.Id);
         }
         return row;
     }

@@ -9,11 +9,10 @@ namespace Core.Services;
 internal class DashboardService(ILogger<DashboardService> logger, IDashboardRepository repository) : IDashboardService
 {
     public Task<IEnumerable<Dashboard>> GetAllAsync(CancellationToken cancellationToken) => repository.GetAllAsync(cancellationToken);
-    public async Task<Dashboard> GetByIdAsync(long id, CancellationToken cancellationToken, bool logDataQuery = false)
+    public async Task<Dashboard> GetByIdAsync(long id, CancellationToken cancellationToken)
     {
-        if (logDataQuery) logger.LogInformation("Validating dashboard identifier {DashboardId} before loading its definition", id);
         ValidateId(id, "dashboardId");
-        return await repository.GetByIdAsync(id, cancellationToken, logDataQuery) ?? throw Missing("DASHBOARD_NOT_FOUND");
+        return await repository.GetByIdAsync(id, cancellationToken) ?? throw Missing("DASHBOARD_NOT_FOUND");
     }
     public async Task<Dashboard> AddAsync(DashboardRequest request, CancellationToken cancellationToken)
     {
@@ -56,8 +55,8 @@ internal class DashboardService(ILogger<DashboardService> logger, IDashboardRepo
         ValidateId(widgetId, nameof(widgetId));
         if (!await repository.DeleteWidgetAsync(dashboardId, widgetId, cancellationToken)) throw Missing("WIDGET_NOT_FOUND");
     }
-    public Task<IEnumerable<DashboardWidgetType>> GetWidgetTypesAsync(CancellationToken cancellationToken, bool logDataQuery = false) => repository.GetWidgetTypesAsync(cancellationToken, logDataQuery);
-    public Task<IEnumerable<DashboardCapability>> GetCapabilitiesAsync(CancellationToken cancellationToken, bool logDataQuery = false) => repository.GetCapabilitiesAsync(cancellationToken, logDataQuery);
+    public Task<IEnumerable<DashboardWidgetType>> GetWidgetTypesAsync(CancellationToken cancellationToken) => repository.GetWidgetTypesAsync(cancellationToken);
+    public Task<IEnumerable<DashboardCapability>> GetCapabilitiesAsync(CancellationToken cancellationToken) => repository.GetCapabilitiesAsync(cancellationToken);
     public async Task<DashboardCapability> GetCapabilityByIdAsync(int id, CancellationToken cancellationToken)
     {
         ValidateId(id, "capabilityId");
