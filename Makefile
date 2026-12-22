@@ -3,7 +3,13 @@ api:
 	clear
 # 	dotnet run --project src/Api/Api.csproj
 
-	set -a; [ -f .env ] && . ./.env; set +a; ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api/Api.csproj
+# 	set -a; [ -f .env ] && . ./.env; set +a; ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api/Api.csproj
+
+	set -a; [ -f .env ] && . ./.env; set +a; ASPNETCORE_ENVIRONMENT=Development \
+	Dashboard__SourceTimeZone=America/Bahia \
+	Logging__LogLevel__Core=Debug \
+	Logging__LogLevel__Data=Debug \
+	dotnet run --project src/Api/Api.csproj
 
 svc:
 	dotnet run --project src/Incomming.Services/IncommingService.csproj
