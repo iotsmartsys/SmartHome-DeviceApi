@@ -2,7 +2,7 @@
 
 ## EKM-CHG-0010 — Evolução da Dashboard API
 
-**Estado:** Open. **Workflow:** Implementação concluída 0.3. Revisão pendente.
+**Estado:** Open. **Workflow:** Correções 0.3 submetidas à revisão técnica.
 
 O Arquiteto autorizou a autoria de
 SHD-DASHBOARD-API-EVOLUTION-001@0.1 (histórico em `fab2495`)
@@ -70,6 +70,11 @@ autorizado. Homologação manual reservada ao Arquiteto.
 Código e build canônico concluídos. [Relatório de implementação](../reports/DASHBOARD-API-EVOLUTION/implementation/2026-12-22T012100Z-0.3-ca993a2e-e775-4872-ac76-3eb4253e1423-implementation.md)
 rastreia critérios, inspeção e procedimentos MAN-06/07. Revisão e
 homologação manual pendentes.
+
+O Arquiteto determinou a correção de R1 e R2 na 0.3 e manteve R3 para
+avaliação funcional na homologação. R4 e R5 foram postergados. A refatoração
+de R5 aguarda a definição do modelo de engenharia compartilhado.
+[Submissão das correções à revisão técnica](../reports/DASHBOARD-API-EVOLUTION/implementation/2026-12-22T021128Z-0.3-f8e33a16-a0fd-4436-9e85-32f2b6a04c65-implementation-corrections.md).
 
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
