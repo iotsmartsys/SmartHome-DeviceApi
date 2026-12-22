@@ -1,5 +1,81 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0010 — Evolução da Dashboard API
+
+**Estado:** Open. **Workflow:** Correções 0.3 submetidas à revisão técnica.
+
+O Arquiteto autorizou a autoria de
+SHD-DASHBOARD-API-EVOLUTION-001@0.1 (histórico em `fab2495`)
+e aprovou a estratégia experimental de entregas funcionais progressivas,
+com SOL-01 como primeiro percurso do incremento 01. A revisão preserva a
+autoridade e o histórico da v1 em EKM-CHG-0005. P-01, P-03, P-04 e P-05
+aguardam decisão por incremento. A análise formal e a qualificação do
+recorte dependem de ordens posteriores.
+
+[Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T150744Z-0.1-autoria.md).
+
+A revisão 0.2, registrada em `966c4a6`, contratou manutenção básica integral conforme DC-01 a DC-07.
+SOL-01 integra a [homologação manual](DASHBOARD-0.2-HOMOLOGACAO.md).
+Config ilegível, Problem Details e preparação anterior ao commit passam a
+integrar o contrato proposto. As extensões migram para o
+[planejamento](DASHBOARD-EVOLUTION-PLANNING.md). A análise 0.1 permanece
+histórica. [Relatório de autoria 0.2](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T185534Z-0.2-autoria.md).
+
+Complemento do Draft 0.2 sobre `201cfad`: incorporadas DC-04.1/04.2,
+DC-05.1/05.2/05.3 e DC-06.1. O contrato define `configUnreadable`, troca
+atômica com restauração, mapa de Problem Details e homologação por
+depurador isolado. [Relatório complementar](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T200154Z-0.2-autoria-complementar.md).
+
+A [revisão 0.3](../specs/DASHBOARD-API-EVOLUTION.md) incorpora DC-01.1
+após o Ready da 0.2. A mudança normativa se limita ao comportamento
+esperado do consumidor e ao aceite integrado de POST incerto. S7 e
+MAN-07 verificam aviso, rascunho e nova confirmação explícita sem
+releitura obrigatória. O Ready da revisão 0.2 permanece vinculado a 966c4a6.
+A [análise integral da Device API 0.3](../reports/DASHBOARD-API-EVOLUTION/analysis/2026-12-21T224112Z-0.3-7050e9d2-0db0-4e28-abef-9023659f4aa1-implementability-analysis.md)
+classificou o snapshot 2388d1d como Ready. Homologação manual e
+qualificação do recorte permanecem pendentes.
+[Relatório de autoria](../reports/DASHBOARD-API-EVOLUTION/2026-12-21T222957Z-0.3-autoria-dc-01.1.md).
+
+### Decisão experimental do Arquiteto — Dashboard Device API
+
+Em 21/12/2026, o Arquiteto revogou experimentalmente a exigência de
+Repository Readiness para a construção integral da manutenção básica do
+Dashboard nos dois projetos, incluindo dependências compartilhadas estritamente
+necessárias e revisões desta entrega. A exceção vale durante implementação,
+revisão, correções, integração, homologação manual e encerramento, até o
+encerramento/cancelamento ou nova decisão explícita. Não alcança outras
+funcionalidades, incrementos futuros ou EKOM em geral.
+
+Os diagnósticos anteriores, inclusive Not Ready, permanecem históricos e
+inalterados. A decisão retira seu efeito impeditivo somente neste escopo, sem
+qualificar o repositório ou ampliar SHD-ENGINEERING-001@0.1. Ficam dispensadas
+extensão focal, nova avaliação, classificação Ready e habilitação motivadas
+exclusivamente por Repository Readiness. Regras independentes, especificação,
+revisão de código, aceite e homologação manual pelo Arquiteto permanecem
+aplicáveis. A regra comum permite ao Arquiteto ordenar explicitamente a
+implementação da revisão sem promoção documental separada; esta decisão de
+revogação não é essa ordem.
+
+Esta decisão aplica-se a EKM-CHG-0010, SHD-DASHBOARD-API-EVOLUTION-001@0.3,
+análise Ready no snapshot 2388d1d, com base no diagnóstico 8405924. Evidências
+de dificuldades reais de orientação ou preparo serão registradas brevemente
+nos registros normais da entrega, com impacto, resolução e referências
+disponíveis. A retrospectiva ao encerramento não condiciona o aceite funcional.
+
+O Arquiteto ordenou expressamente a implementação integral de
+SHD-DASHBOARD-API-EVOLUTION-001@0.3 (2388d1d), conforme Ready em f28d80f.
+Implementação iniciada sobre 1623468 sob a exceção acima. Build canônico
+autorizado. Homologação manual reservada ao Arquiteto.
+
+Código e build canônico concluídos. [Relatório de implementação](../reports/DASHBOARD-API-EVOLUTION/implementation/2026-12-22T012100Z-0.3-ca993a2e-e775-4872-ac76-3eb4253e1423-implementation.md)
+rastreia critérios, inspeção e procedimentos MAN-06/07. Revisão e
+homologação manual pendentes.
+
+O Arquiteto determinou a correção de R1 e R2 na 0.3 e manteve R3 para
+avaliação funcional na homologação. R4 e R5 foram postergados. A refatoração
+de R5 aguarda a definição do modelo de engenharia compartilhado.
+[Submissão das correções à revisão técnica](../reports/DASHBOARD-API-EVOLUTION/implementation/2026-12-22T021128Z-0.3-f8e33a16-a0fd-4436-9e85-32f2b6a04c65-implementation-corrections.md).
+
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
 **Estado:** Closed por decisão do Arquiteto em 30/11/2026. **Workflow:** Approved / Done 0.1; promoção para `main` autorizada.

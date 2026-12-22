@@ -16,6 +16,7 @@ desse recorte.
 |---|---|---|---|
 | Capabilities: inclusão/value/PATCH/consultas e Core, conversões, persistência, DI, falhas necessários ao ar 0.2 | Ready | Q-01/Q-02 resolvidos; nenhum bloqueador remanescente no recorte | Aprovado e habilitado |
 | Configuração da Devices API por arquivo: bootstrap `src/Api`, KeyPerFile, ambiente Development/Production, validação e testes sintéticos de SHD-DOCKER-SECRETS-001@0.1 | Ready | Nenhum bloqueador material; build e testes são evidências da implementação, não pré-requisitos de qualificação | Extensão aprovada pelo Arquiteto em 28/11/2026, ordem explícita “Estenda a qualificação para SHD-DOCKER-SECRETS-001@0.1 e faça a implementação”; avaliação [8a136f88](../reports/repository-readiness/2026-11-28T031617Z-0.1-8a136f88-2e3f-4f92-9d27-4681448629a1.md) |
+| Dashboard Device API 0.3, manutenção básica integral e dependências materiais | Not Ready histórico | Contrato e habilitação do recorte pendentes na avaliação. [Avaliação](../reports/repository-readiness/2026-12-21T225055Z-dashboard-0.3-3ddd0884-1413-42c6-b17c-95f59caa77fe.md) | Efeito impeditivo revogado experimentalmente para esta entrega pela [decisão do Arquiteto](EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api); não declara qualificação nem Ready |
 | Outros domínios | Não avaliado; não habilitado por este registro | Fora do alcance aprovado | Não inferir cobertura |
 
 ## Histórico e autoridade

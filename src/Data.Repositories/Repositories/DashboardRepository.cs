@@ -58,25 +58,41 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }
     }
 
-    public async Task<Dashboard?> UpdateAsync(long id, DashboardRequest request, CancellationToken cancellationToken)
+    public async Task<TResult> UpdateAsync<TResult>(long id, DashboardRequest request,
+        Func<Dashboard, IReadOnlyDictionary<int, DashboardCapability>, TResult> prepareResponse, CancellationToken cancellationToken)
     {
         using var current = await BeginWriteAsync(cancellationToken);
+        var phase = "mutation";
         try
         {
-            var dashboard = await GetByIdAsync(id, cancellationToken);
-            if (dashboard is not null && dashboard.Update(request))
+            var dashboard = await GetByIdAsync(id, cancellationToken) ?? throw Missing("DASHBOARD_NOT_FOUND");
+            if (dashboard.Update(request))
             {
                 await ClearDefaultAsync(dashboard, cancellationToken);
                 var command = new CommandDefinition(DashboardQuery.Update, dashboard, transaction: current, cancellationToken: cancellationToken);
                 await connection.ExecuteAsync(command);
             }
+            phase = "preparation";
+            var capabilities = new Dictionary<int, DashboardCapability>();
+            var ids = dashboard.Widgets.Select(widget => widget.CapabilityId).Distinct().ToArray();
+            if (ids.Length > 0)
+            {
+                var command = new CommandDefinition(DashboardCapabilityQuery.GetByIds, new { ids },
+                    transaction: current, cancellationToken: cancellationToken);
+                var sources = await connection.QueryAsync<DashboardCapability>(command);
+                capabilities = sources.ToDictionary(source => source.CapabilityId);
+            }
+            var response = prepareResponse(dashboard, capabilities);
+            cancellationToken.ThrowIfCancellationRequested();
+            phase = "commit";
             current.Commit();
-            return dashboard;
+            return response;
         }
         catch (Exception exception)
         {
-            Rollback(current);
-            logger.LogError(exception, "Erro ao persistir Dashboard");
+            var rolledBack = Rollback(current);
+            logger.LogError("Falha em {Operation} na fase {Phase}; tipo={ExceptionType}; rollback retornou={RollbackReturned}; commit incerto={CommitUncertain}",
+                nameof(UpdateAsync), phase, exception.GetType().Name, rolledBack, phase == "commit");
             throw;
         }
         finally
@@ -109,21 +125,28 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }
     }
 
-    public async Task<DashboardWidget> AddWidgetAsync(long dashboardId, DashboardWidgetRequest request, CancellationToken cancellationToken)
+    public async Task<TResult> AddWidgetAsync<TResult>(long dashboardId, DashboardWidgetRequest request,
+        Func<DashboardWidget, DashboardCapability, TResult> prepareResponse, CancellationToken cancellationToken)
     {
         using var current = await BeginWriteAsync(cancellationToken);
+        var phase = "mutation";
         try
         {
-            var widget = await PrepareWidgetAsync(dashboardId, null, request, cancellationToken);
+            var (widget, source, _) = await PrepareWidgetAsync(dashboardId, null, request, cancellationToken);
             var command = new CommandDefinition(DashboardWidgetQuery.Insert, WidgetParameters(widget), transaction: current, cancellationToken: cancellationToken);
             widget.Id = await connection.ExecuteScalarAsync<long>(command);
+            phase = "preparation";
+            var response = prepareResponse(widget, source);
+            cancellationToken.ThrowIfCancellationRequested();
+            phase = "commit";
             current.Commit();
-            return widget;
+            return response;
         }
         catch (Exception exception)
         {
-            Rollback(current);
-            logger.LogError(exception, "Erro ao persistir Dashboard");
+            var rolledBack = Rollback(current);
+            logger.LogError("Falha em {Operation} na fase {Phase}; tipo={ExceptionType}; rollback retornou={RollbackReturned}; commit incerto={CommitUncertain}",
+                nameof(AddWidgetAsync), phase, exception.GetType().Name, rolledBack, phase == "commit");
             throw;
         }
         finally
@@ -133,22 +156,32 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }
     }
 
-    public async Task<DashboardWidget> UpdateWidgetAsync(long dashboardId, long widgetId, DashboardWidgetRequest request, CancellationToken cancellationToken)
+    public async Task<TResult> UpdateWidgetAsync<TResult>(long dashboardId, long widgetId, DashboardWidgetRequest request,
+        Func<DashboardWidget, DashboardCapability, TResult> prepareResponse, CancellationToken cancellationToken)
     {
         using var current = await BeginWriteAsync(cancellationToken);
+        var phase = "mutation";
         try
         {
-            var widget = await PrepareWidgetAsync(dashboardId, widgetId, request, cancellationToken);
-            // Unchanged values retain UpdatedAt; the SQL assignment cannot erase omitted fields.
-            var command = new CommandDefinition(DashboardWidgetQuery.Update, WidgetParameters(widget), transaction: current, cancellationToken: cancellationToken);
-            await connection.ExecuteAsync(command);
+            var (widget, source, changed) = await PrepareWidgetAsync(dashboardId, widgetId, request, cancellationToken);
+            if (changed)
+            {
+                var command = new CommandDefinition(DashboardWidgetQuery.Update, WidgetParameters(widget, request.ConfigSpecified),
+                    transaction: current, cancellationToken: cancellationToken);
+                await connection.ExecuteAsync(command);
+            }
+            phase = "preparation";
+            var response = prepareResponse(widget, source);
+            cancellationToken.ThrowIfCancellationRequested();
+            phase = "commit";
             current.Commit();
-            return widget;
+            return response;
         }
         catch (Exception exception)
         {
-            Rollback(current);
-            logger.LogError(exception, "Erro ao persistir Dashboard");
+            var rolledBack = Rollback(current);
+            logger.LogError("Falha em {Operation} na fase {Phase}; tipo={ExceptionType}; rollback retornou={RollbackReturned}; commit incerto={CommitUncertain}",
+                nameof(UpdateWidgetAsync), phase, exception.GetType().Name, rolledBack, phase == "commit");
             throw;
         }
         finally
@@ -182,7 +215,7 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }
     }
 
-    private async Task<DashboardWidget> PrepareWidgetAsync(long dashboardId, long? widgetId, DashboardWidgetRequest request, CancellationToken cancellationToken)
+    private async Task<(DashboardWidget Widget, DashboardCapability Source, bool Changed)> PrepareWidgetAsync(long dashboardId, long? widgetId, DashboardWidgetRequest request, CancellationToken cancellationToken)
     {
         var dashboard = await GetByIdAsync(dashboardId, cancellationToken) ?? throw Missing("DASHBOARD_NOT_FOUND");
         var widget = widgetId.HasValue
@@ -202,8 +235,8 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
             if (!string.Equals(request.DeviceId, source.DeviceId, StringComparison.Ordinal))
                 throw new DashboardExceptionDomain("DEVICE_CAPABILITY_MISMATCH", "Device não pertence à capability.", "deviceId");
         }
-        widget.Update(request, type, source, create: !widgetId.HasValue);
-        return widget;
+        var changed = widget.Update(request, type, source, create: !widgetId.HasValue);
+        return (widget, source, changed);
     }
 
     private async Task<IDbTransaction> BeginWriteAsync(CancellationToken cancellationToken)
@@ -226,10 +259,17 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }
     }
 
-    private static void Rollback(IDbTransaction current)
+    private static bool Rollback(IDbTransaction current)
     {
-        try { current.Rollback(); }
-        catch (System.Data.Common.DbException) { } // Preserve the original error if the connection was lost.
+        try
+        {
+            current.Rollback();
+            return true;
+        }
+        catch (Exception exception) when (exception is System.Data.Common.DbException or InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     private async Task ClearDefaultAsync(Dashboard dashboard, CancellationToken cancellationToken)
@@ -278,10 +318,10 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         return row;
     }
 
-    private static object WidgetParameters(DashboardWidget widget) => new
+    private static object WidgetParameters(DashboardWidget widget, bool replaceConfig = true) => new
     {
         widget.Id, widget.DashboardId, widget.CapabilityId, widget.Title, widget.WidgetType, widget.DataMode,
-        widget.X, widget.Y, widget.Width, widget.Height, ConfigJson = WriteConfig(widget.Config),
+        widget.X, widget.Y, widget.Width, widget.Height, ConfigJson = replaceConfig ? WriteConfig(widget.Config) : null,
         widget.RefreshIntervalSeconds, widget.DisplayOrder, widget.CreatedAt, widget.UpdatedAt
     };
 
@@ -294,7 +334,10 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         var config = new DashboardWidgetConfig();
         foreach (var property in document.RootElement.EnumerateObject())
         {
-            var field = Enum.Parse<DashboardConfigField>(property.Name, ignoreCase: true);
+            if (!Enum.TryParse<DashboardConfigField>(property.Name, ignoreCase: true, out var field) ||
+                !string.Equals(property.Name, field.ToString(), StringComparison.OrdinalIgnoreCase) ||
+                config.Fields.Contains(field))
+                throw new JsonException("Campo de configuração armazenado inválido.");
             object? value = property.Value.ValueKind == JsonValueKind.Null ? null : field switch
             {
                 DashboardConfigField.Min or DashboardConfigField.Max or DashboardConfigField.WarningFrom or DashboardConfigField.DangerFrom => property.Value.GetDouble(),
@@ -302,6 +345,8 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
                 DashboardConfigField.ShowLastUpdated or DashboardConfigField.InvertState => property.Value.GetBoolean(),
                 _ => property.Value.GetString()
             };
+            if (value is double number && !double.IsFinite(number))
+                throw new JsonException("Valor numérico armazenado inválido.");
             config.SetValue(field, value);
         }
         return config;

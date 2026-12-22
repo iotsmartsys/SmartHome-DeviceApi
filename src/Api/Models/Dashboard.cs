@@ -9,7 +9,8 @@ public sealed record Dashboard(long id, string name, string? description, string
     public static Dashboard FromEntity(Core.Entities.Dashboard entity, IReadOnlyDictionary<int, Core.Entities.DashboardCapability> capabilities) =>
         new(entity.Id, entity.Name, entity.Description, entity.LayoutType, entity.IsDefault, entity.DisplayOrder,
             DashboardTimestamp.FromUtc(entity.CreatedAt)!, DashboardTimestamp.FromUtc(entity.UpdatedAt),
-            entity.Widgets.Select(widget => DashboardWidget.FromEntity(widget, capabilities.GetValueOrDefault(widget.CapabilityId))).ToArray());
+            entity.Widgets.Select(widget => DashboardWidget.FromEntity(widget, capabilities.GetValueOrDefault(widget.CapabilityId),
+                includeConfigDiagnostic: true)).ToArray());
 }
 
 [JsonObject(ItemNullValueHandling = NullValueHandling.Include)]

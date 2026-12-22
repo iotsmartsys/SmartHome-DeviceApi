@@ -14,6 +14,7 @@ internal static class DashboardCapabilityQuery
     ";
     public const string GetById = GetAllCapabilities + " WHERE c.Id = @id;";
     public const string GetByIdForUpdate = GetAllCapabilities + " WHERE c.Id = @id LOCK IN SHARE MODE;";
+    public const string GetByIds = GetAllCapabilities + " WHERE c.Id IN @ids;";
     public const string GetOrdered = GetAllCapabilities + " ORDER BY c.Id;";
     public const string DeviceExists = @"
     SELECT EXISTS(SELECT 1 FROM Devices WHERE BINARY DeviceId = BINARY @deviceId);

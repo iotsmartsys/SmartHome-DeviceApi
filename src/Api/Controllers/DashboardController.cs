@@ -48,9 +48,9 @@ public class DashboardController(ILogger<DashboardController> logger) : Controll
     public async Task<IActionResult> UpdateDashboardAsync([FromRoute] long dashboardId, [FromBody] DashboardUpdateRequest request,
         [FromServices] IDashboardService service, CancellationToken cancellationToken)
     {
-        var dashboard = await service.UpdateAsync(dashboardId, request.ToRequest(), cancellationToken);
-        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken)).ToDictionary(capability => capability.CapabilityId);
-        return Ok(Dashboard.FromEntity(dashboard, capabilities));
+        return await service.UpdateAsync(dashboardId, request.ToRequest(), (dashboard, capabilities) =>
+            new DashboardWriteResponse(HttpContext, Dashboard.FromEntity(dashboard, capabilities), StatusCodes.Status200OK),
+            cancellationToken);
     }
 
     [HttpDelete("{dashboardId}")]
