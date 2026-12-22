@@ -18,6 +18,11 @@ implementabilidade, a revisão de engenharia e a homologação manual pelo
 Arquiteto. A decisão preserva os registros históricos das avaliações anteriores
 e tem validade experimental, limitada a este incremento.
 
+O Arquiteto ampliou a especificação 0.1 para incluir os limiares inferiores
+de atenção e perigo do Gauge, a ordem estrita entre limiares e a homologação
+manual correspondente, sob o mesmo regime experimental. A análise Ready em `cc506e6` permanece histórica, vinculada ao snapshot
+`629eb39` anterior à ampliação. A versão nominal 0.1 permanece em Draft.
+
 ## EKM-CHG-0010 — Evolução da Dashboard API
 
 **Estado:** Open. **Workflow:** Correções 0.3 submetidas à revisão técnica.
