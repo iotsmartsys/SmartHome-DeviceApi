@@ -75,8 +75,9 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-builder.Services.AddScoped<Core.Contracts.Services.IDashboardDataResolver>(_ =>
-    new Core.Services.DashboardDataResolver(builder.Configuration["Dashboard:SourceTimeZone"]));
+builder.Services.AddScoped<Core.Contracts.Services.IDashboardDataResolver>(services =>
+    new Core.Services.DashboardDataResolver(builder.Configuration["Dashboard:SourceTimeZone"],
+        services.GetRequiredService<ILogger<Core.Services.DashboardDataResolver>>()));
 
 builder.Services.AddHostedService<DatabaseWatchdogService>();
 

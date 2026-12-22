@@ -67,15 +67,20 @@ public class DashboardController(ILogger<DashboardController> logger) : Controll
     public async Task<IActionResult> GetDashboardDataAsync([FromRoute] long dashboardId,
         [FromServices] IDashboardService service, [FromServices] IDashboardDataResolver resolver, CancellationToken cancellationToken)
     {
-        var dashboard = await service.GetByIdAsync(dashboardId, cancellationToken);
-        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken)).ToDictionary(capability => capability.CapabilityId);
-        var types = await service.GetWidgetTypesAsync(cancellationToken);
+        logger.LogInformation("Received data request for dashboard {DashboardId}", dashboardId);
+        var dashboard = await service.GetByIdAsync(dashboardId, cancellationToken, logDataQuery: true);
+        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken, logDataQuery: true)).ToDictionary(capability => capability.CapabilityId);
+        logger.LogInformation("Indexed {CapabilityCount} current capability rows for dashboard {DashboardId}", capabilities.Count, dashboardId);
+        var types = await service.GetWidgetTypesAsync(cancellationToken, logDataQuery: true);
+        logger.LogInformation("Loaded {WidgetTypeCount} widget types for dashboard {DashboardId}", types.Count(), dashboardId);
         var now = DateTimeOffset.UtcNow;
         var widgets = dashboard.Widgets.Select(widget =>
         {
             var capability = capabilities.GetValueOrDefault(widget.CapabilityId);
             return DashboardWidgetData.FromEntity(widget, capability, resolver.Resolve(capability, widget, types, now));
         }).ToArray();
+        logger.LogInformation("Returning HTTP 200 for dashboard {DashboardId} with {WidgetCount} widgets, {ErrorCount} with status error",
+            dashboardId, widgets.Length, widgets.Count(widget => widget.status == "error"));
         return Ok(new DashboardData(dashboard.Id, dashboard.Name, dashboard.LayoutType, DashboardTimestamp.FromInstant(now)!, widgets));
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using System.Globalization;
 using Core.Contracts.Services;
 using System.Text.RegularExpressions;
@@ -5,7 +6,7 @@ using Core.Entities;
 
 namespace Core.Services;
 
-public class DashboardDataResolver(string? sourceTimeZone) : IDashboardDataResolver
+public class DashboardDataResolver(string? sourceTimeZone, ILogger<DashboardDataResolver>? logger = null) : IDashboardDataResolver
 {
     private static readonly Regex Numeric = new(@"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$", RegexOptions.CultureInvariant);
     private static readonly Regex Integer = new(@"^[+-]?[0-9]+$", RegexOptions.CultureInvariant);
@@ -14,38 +15,72 @@ public class DashboardDataResolver(string? sourceTimeZone) : IDashboardDataResol
     public DashboardReading Resolve(DashboardCapability? source, DashboardWidget? widget,
         IEnumerable<DashboardWidgetType> types, DateTimeOffset now)
     {
-        if (source is null) return new(null, null, null, null, "capability_missing", null);
+        var log = widget is null ? null : logger;
+        using var scope = log?.BeginScope("Dashboard {DashboardId} widget {WidgetId} capability {CapabilityId}",
+            widget?.DashboardId, widget?.Id, widget?.CapabilityId);
+        if (source is null)
+        {
+            log?.LogInformation("Capability absent from current MySQL rows; returning capability_missing with null value");
+            return new(null, null, null, null, "capability_missing", null);
+        }
         var unit = string.IsNullOrEmpty(source.Unit) ? null : source.Unit;
         DateTimeOffset? updated = null;
         try
         {
+            log?.LogInformation("Resolving the MySQL current reading for device {DeviceId}: source type {SourceDataType}, stored timestamp {StoredTimestamp}, DateTime kind {DateTimeKind}, value present={HasValue}",
+                source.DeviceId, source.SourceDataType, source.UpdatedAt, source.UpdatedAt?.Kind, !string.IsNullOrWhiteSpace(source.Value));
             var config = widget?.Config;
             unit = config?.Unit ?? unit;
-            var timeStatus = ReadTime(source.UpdatedAt, out updated);
-            if (widget?.ConfigurationInvalid == true || timeStatus == "error") return Empty("error");
+            var timeStatus = ReadTime(source.UpdatedAt, out updated, log);
+            if (widget?.ConfigurationInvalid == true) return Empty("error", "Stored configuration is unreadable");
+            if (timeStatus == "error") return Empty("error", "Timestamp normalization failed");
             if (!source.DeviceExists || !source.DeviceActive || !source.Active ||
-                string.Equals(source.DeviceState?.Trim(), "offline", StringComparison.OrdinalIgnoreCase)) return Empty("offline");
-            if (string.IsNullOrWhiteSpace(source.Value) || !source.UpdatedAt.HasValue || source.UpdatedAt == default(DateTime)) return Empty("no_data");
-            if (timeStatus == "invalid_value" || updated > now) return Empty("invalid_value");
+                string.Equals(source.DeviceState?.Trim(), "offline", StringComparison.OrdinalIgnoreCase))
+            {
+                log?.LogInformation("Device {DeviceId} exists={DeviceExists}, device active={DeviceActive}, capability active={CapabilityActive}, device offline={DeviceOffline}",
+                    source.DeviceId, source.DeviceExists, source.DeviceActive, source.Active,
+                    string.Equals(source.DeviceState?.Trim(), "offline", StringComparison.OrdinalIgnoreCase));
+                return Empty("offline", "Device is missing, inactive or offline, or capability is inactive");
+            }
+            if (string.IsNullOrWhiteSpace(source.Value) || !source.UpdatedAt.HasValue || source.UpdatedAt == default(DateTime)) return Empty("no_data", "Current row has a blank value or no usable stored timestamp");
+            if (timeStatus == "invalid_value") return Empty("invalid_value", "Stored local timestamp is invalid or ambiguous");
+            if (updated > now) return Empty("invalid_value", "Normalized timestamp is in the future");
             var visual = source.DataType;
             var type = widget is null ? null : types.SingleOrDefault(t => t.Code == widget.WidgetType);
             if (visual is null || widget is not null && (type is null || !type.Enabled ||
                     !type.CompatibleDataTypes.Contains(visual, StringComparer.Ordinal) || widget.DataMode != "current_value"))
-                return Empty("invalid_value");
-            if (!Convert(source, out var value)) return Empty("invalid_value");
+            {
+                log?.LogInformation("Compatibility check failed: widget type {WidgetType}, type found={TypeFound}, type enabled={TypeEnabled}, data mode {DataMode}, capability visual type {VisualType}",
+                    widget?.WidgetType, type is not null, type?.Enabled, widget?.DataMode, visual);
+                return Empty("invalid_value", "Widget type, data mode or capability data type is incompatible");
+            }
+            if (!Convert(source, out var value))
+                return Empty("invalid_value", "Stored value failed conversion for the source type");
+            log?.LogDebug("Converted reading from {SourceType} to {ValueType}; normalized timestamp {ReadingAt}",
+                source.NormalizedSourceType, value!.GetType().Name, updated);
+            if (value is double or long or bool)
+                log?.LogDebug("Validated scalar current reading {Value}", value);
             var status = (now - updated!.Value).TotalSeconds > 300 ? "stale" : "ok";
             var (label, icon) = Present(source, value!, config, unit);
+            log?.LogInformation("Returning widget status {WidgetStatus}; reading at {ReadingAt}, age {ReadingAgeSeconds}s, stale threshold 300s",
+                status, updated, (now - updated.Value).TotalSeconds);
             return new(value, unit, label, icon, status, updated);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException and not OperationCanceledException)
         {
             // Corrupt data/configuration in a single widget must not remove the other widgets.
-            return Empty("error");
+            log?.LogError(ex, "Reading resolution failed for device {DeviceId}; returning status error with null value and continuing the dashboard response", source.DeviceId);
+            return new(null, unit, null, null, "error", updated);
         }
-        DashboardReading Empty(string status) => new(null, unit, null, null, status, updated);
+        DashboardReading Empty(string status, string reason)
+        {
+            log?.LogInformation("Returning widget status {WidgetStatus} with null value and reading timestamp {ReadingAt}. {Reason}",
+                status, updated, reason);
+            return new(null, unit, null, null, status, updated);
+        }
     }
 
-    private string? ReadTime(DateTime? stored, out DateTimeOffset? updated)
+    private string? ReadTime(DateTime? stored, out DateTimeOffset? updated, ILogger? log)
     {
         updated = null;
         if (!stored.HasValue || stored.Value == default) return null;
@@ -55,14 +90,32 @@ public class DashboardDataResolver(string? sourceTimeZone) : IDashboardDataResol
         TimeZoneInfo zone;
         try
         {
-            if (string.IsNullOrWhiteSpace(sourceTimeZone)) return "error";
+            if (string.IsNullOrWhiteSpace(sourceTimeZone))
+            {
+                log?.LogWarning("DASH-DATA-002: Stored timestamp has unspecified DateTime kind and Dashboard:SourceTimeZone is missing; timestamp normalization failed");
+                return "error";
+            }
             zone = TimeZoneInfo.FindSystemTimeZoneById(sourceTimeZone);
-            if (!zone.HasIanaId) return "error";
+            if (!zone.HasIanaId)
+            {
+                log?.LogWarning("DASH-DATA-003: Dashboard:SourceTimeZone resolved to a non-IANA zone; timestamp normalization failed");
+                return "error";
+            }
+            log?.LogDebug("Normalizing unspecified stored timestamp using IANA zone {TimeZoneId}", zone.Id);
         }
-        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { return "error"; }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            log?.LogWarning(ex, "DASH-DATA-003: Dashboard:SourceTimeZone could not be loaded; timestamp normalization failed");
+            return "error";
+        }
         if (zone.IsAmbiguousTime(time) || zone.IsInvalidTime(time)) return "invalid_value";
         try { updated = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(time, zone)); }
-        catch (ArgumentException) { return "invalid_value"; }
+        catch (ArgumentException ex)
+        {
+            log?.LogWarning(ex, "Timestamp conversion failed for stored time {StoredTimestamp} in IANA zone {TimeZoneId}; reading is invalid",
+                time, zone.Id);
+            return "invalid_value";
+        }
         return null;
     }
 
