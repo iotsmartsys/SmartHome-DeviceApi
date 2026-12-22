@@ -22,6 +22,16 @@ public sealed class DashboardWidgetConfig
     [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public double? max { get => _max; set { _max = value; maxSpecified = true; } }
 
+    private double? _dangerBelow;
+    private bool dangerBelowSpecified;
+    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
+    public double? dangerBelow { get => _dangerBelow; set { _dangerBelow = value; dangerBelowSpecified = true; } }
+
+    private double? _warningBelow;
+    private bool warningBelowSpecified;
+    [JsonProperty(NullValueHandling = NullValueHandling.Include)]
+    public double? warningBelow { get => _warningBelow; set { _warningBelow = value; warningBelowSpecified = true; } }
+
     private double? _warningFrom;
     private bool warningFromSpecified;
     [JsonProperty(NullValueHandling = NullValueHandling.Include)]
@@ -37,10 +47,10 @@ public sealed class DashboardWidgetConfig
     [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public int? decimals { get => _decimals; set { _decimals = value; decimalsSpecified = true; } }
 
-    private bool? _showLastUpdated;
-    private bool showLastUpdatedSpecified;
+    private DashboardWidgetAppearance? _appearance;
+    private bool appearanceSpecified;
     [JsonProperty(NullValueHandling = NullValueHandling.Include)]
-    public bool? showLastUpdated { get => _showLastUpdated; set { _showLastUpdated = value; showLastUpdatedSpecified = true; } }
+    public DashboardWidgetAppearance? appearance { get => _appearance; set { _appearance = value; appearanceSpecified = true; } }
 
     private bool? _invertState;
     private bool invertStateSpecified;
@@ -110,10 +120,12 @@ public sealed class DashboardWidgetConfig
     public bool ShouldSerializeunit() => unitSpecified;
     public bool ShouldSerializemin() => minSpecified;
     public bool ShouldSerializemax() => maxSpecified;
+    public bool ShouldSerializedangerBelow() => dangerBelowSpecified;
+    public bool ShouldSerializewarningBelow() => warningBelowSpecified;
     public bool ShouldSerializewarningFrom() => warningFromSpecified;
     public bool ShouldSerializedangerFrom() => dangerFromSpecified;
     public bool ShouldSerializedecimals() => decimalsSpecified;
-    public bool ShouldSerializeshowLastUpdated() => showLastUpdatedSpecified;
+    public bool ShouldSerializeappearance() => appearanceSpecified;
     public bool ShouldSerializeinvertState() => invertStateSpecified;
     public bool ShouldSerializeonLabel() => onLabelSpecified;
     public bool ShouldSerializeonIcon() => onIconSpecified;
@@ -134,10 +146,12 @@ public sealed class DashboardWidgetConfig
         if (unitSpecified) entity.SetValue(DashboardConfigField.Unit, unit);
         if (minSpecified) entity.SetValue(DashboardConfigField.Min, min);
         if (maxSpecified) entity.SetValue(DashboardConfigField.Max, max);
+        if (dangerBelowSpecified) entity.SetValue(DashboardConfigField.DangerBelow, dangerBelow);
+        if (warningBelowSpecified) entity.SetValue(DashboardConfigField.WarningBelow, warningBelow);
         if (warningFromSpecified) entity.SetValue(DashboardConfigField.WarningFrom, warningFrom);
         if (dangerFromSpecified) entity.SetValue(DashboardConfigField.DangerFrom, dangerFrom);
         if (decimalsSpecified) entity.SetValue(DashboardConfigField.Decimals, decimals);
-        if (showLastUpdatedSpecified) entity.SetValue(DashboardConfigField.ShowLastUpdated, showLastUpdated);
+        if (appearanceSpecified) entity.SetValue(DashboardConfigField.Appearance, appearance?.ToEntity());
         if (invertStateSpecified) entity.SetValue(DashboardConfigField.InvertState, invertState);
         if (onLabelSpecified) entity.SetValue(DashboardConfigField.OnLabel, onLabel);
         if (onIconSpecified) entity.SetValue(DashboardConfigField.OnIcon, onIcon);
@@ -160,10 +174,12 @@ public sealed class DashboardWidgetConfig
         if (entity.Fields.Contains(DashboardConfigField.Unit)) model.unit = entity.Unit;
         if (entity.Fields.Contains(DashboardConfigField.Min)) model.min = entity.Min;
         if (entity.Fields.Contains(DashboardConfigField.Max)) model.max = entity.Max;
+        if (entity.Fields.Contains(DashboardConfigField.DangerBelow)) model.dangerBelow = entity.DangerBelow;
+        if (entity.Fields.Contains(DashboardConfigField.WarningBelow)) model.warningBelow = entity.WarningBelow;
         if (entity.Fields.Contains(DashboardConfigField.WarningFrom)) model.warningFrom = entity.WarningFrom;
         if (entity.Fields.Contains(DashboardConfigField.DangerFrom)) model.dangerFrom = entity.DangerFrom;
         if (entity.Fields.Contains(DashboardConfigField.Decimals)) model.decimals = entity.Decimals;
-        if (entity.Fields.Contains(DashboardConfigField.ShowLastUpdated)) model.showLastUpdated = entity.ShowLastUpdated;
+        if (entity.Appearance is { } appearance) model.appearance = DashboardWidgetAppearance.FromEntity(appearance);
         if (entity.Fields.Contains(DashboardConfigField.InvertState)) model.invertState = entity.InvertState;
         if (entity.Fields.Contains(DashboardConfigField.OnLabel)) model.onLabel = entity.OnLabel;
         if (entity.Fields.Contains(DashboardConfigField.OnIcon)) model.onIcon = entity.OnIcon;

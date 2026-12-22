@@ -4,9 +4,11 @@
 
 **Versão:** 0.1
 
-**Estado do workflow:** Rascunho [`Draft`]
+**Aprovação normativa:** Aprovada [`Approved`] pelo Arquiteto em 22/12/2026. Snapshot `bc94f17`, parecer Ready `099e11c` e contrato complementar iOS `bc0f267`. A ordem formal autoriza a implementação integral.
 
-**Classe da fonte:** Normativa (proposta em rascunho)
+**Estado do workflow:** Em andamento [`In Progress`]
+
+**Classe da fonte:** Normativa
 
 **Relação normativa:** Emenda [SHD-DASHBOARD-API-V1-001@0.3](DASHBOARD-API-V1.md), §§6, 7 e 13, para incluir o objeto aninhado `appearance`, sua representação, a retirada de `config.showLastUpdated` do contrato de escrita e resposta e os quatro limiares funcionais do Gauge, com a ordenação não decrescente definida em DA-17. Complementa [SHD-DASHBOARD-API-EVOLUTION-001@0.3](DASHBOARD-API-EVOLUTION.md) quanto a defaults, diagnóstico e campos de Problem Details. As disposições anteriores seguem aplicáveis nos demais casos.
 

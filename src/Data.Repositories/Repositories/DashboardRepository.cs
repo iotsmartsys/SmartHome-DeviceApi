@@ -11,6 +11,7 @@ namespace Data.Repositories;
 
 internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConnection connection) : IDashboardRepository
 {
+    private static readonly JsonSerializerOptions ConfigJsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private IDbTransaction? transaction;
 
     public async Task<IEnumerable<Dashboard>> GetAllAsync(CancellationToken cancellationToken)
@@ -166,7 +167,7 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         try
         {
             var (widget, source, changed) = await PrepareWidgetAsync(dashboardId, widgetId, request, cancellationToken);
-            if (changed)
+            if (changed || request.ConfigSpecified)
             {
                 var command = new CommandDefinition(DashboardWidgetQuery.Update, WidgetParameters(widget, request.ConfigSpecified),
                     transaction: current, cancellationToken: cancellationToken);
@@ -290,7 +291,7 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         return rows.Select(row =>
         {
             row.CompatibleDataTypes = JsonSerializer.Deserialize<string[]>(row.CompatibleDataTypesJson)!;
-            row.DefaultConfig = ReadConfig(row.DefaultConfigJson);
+            row.DefaultConfig = ReadConfig(row.DefaultConfigJson, row.Code, catalogDefaults: true);
             return (DashboardWidgetType)row;
         }).OrderBy(type => type.Code, StringComparer.Ordinal).ToArray();
     }
@@ -313,8 +314,18 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
 
     private DashboardWidget MapWidget(DashboardWidgetRow row)
     {
-        try { row.Config = ReadConfig(row.ConfigJson); }
-        catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidOperationException or FormatException or OverflowException)
+        try
+        {
+            row.Config = ReadConfig(row.ConfigJson, row.WidgetType);
+            // An empty legacy object is readable. Validate the scale when a Gauge stores one or any threshold.
+            var config = row.Config;
+            if (row.WidgetType == "gauge" && (config.Min.HasValue || config.Max.HasValue ||
+                config.DangerBelow.HasValue || config.WarningBelow.HasValue ||
+                config.WarningFrom.HasValue || config.DangerFrom.HasValue))
+                config.ValidateGauge();
+        }
+        catch (Exception exception) when (exception is JsonException or DashboardExceptionDomain or
+            ArgumentException or InvalidOperationException or FormatException or OverflowException)
         {
             row.Config = new DashboardWidgetConfig();
             row.ConfigurationInvalid = true;
@@ -332,30 +343,62 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
     };
 
     private static string WriteConfig(DashboardWidgetConfig config) => JsonSerializer.Serialize(
-        config.Fields.ToDictionary(field => JsonNamingPolicy.CamelCase.ConvertName(field.ToString()), field => config.GetValue(field)));
+        config.Fields.ToDictionary(field => JsonNamingPolicy.CamelCase.ConvertName(field.ToString()), field => config.GetValue(field)),
+        ConfigJsonOptions);
 
-    private static DashboardWidgetConfig ReadConfig(string json)
+    private static DashboardWidgetConfig ReadConfig(string json, string widgetType, bool catalogDefaults = false)
     {
         using var document = JsonDocument.Parse(json);
         var config = new DashboardWidgetConfig();
         foreach (var property in document.RootElement.EnumerateObject())
         {
+            if (string.Equals(property.Name, "showLastUpdated", StringComparison.OrdinalIgnoreCase)) continue;
             if (!Enum.TryParse<DashboardConfigField>(property.Name, ignoreCase: true, out var field) ||
                 !string.Equals(property.Name, field.ToString(), StringComparison.OrdinalIgnoreCase) ||
-                config.Fields.Contains(field))
+                config.Fields.Contains(field) ||
+                (field == DashboardConfigField.Appearance && !DashboardWidgetConfig.SupportsAppearance(widgetType)) ||
+                (field is DashboardConfigField.DangerBelow or DashboardConfigField.WarningBelow && widgetType != "gauge"))
                 throw new JsonException("Campo de configuração armazenado inválido.");
             object? value = property.Value.ValueKind == JsonValueKind.Null ? null : field switch
             {
-                DashboardConfigField.Min or DashboardConfigField.Max or DashboardConfigField.WarningFrom or DashboardConfigField.DangerFrom => property.Value.GetDouble(),
+                DashboardConfigField.Min or DashboardConfigField.Max or DashboardConfigField.DangerBelow or
+                    DashboardConfigField.WarningBelow or DashboardConfigField.WarningFrom or DashboardConfigField.DangerFrom => property.Value.GetDouble(),
                 DashboardConfigField.Decimals => property.Value.GetInt32(),
-                DashboardConfigField.ShowLastUpdated or DashboardConfigField.InvertState => property.Value.GetBoolean(),
+                DashboardConfigField.InvertState => property.Value.GetBoolean(),
+                DashboardConfigField.Appearance => ReadAppearance(property.Value),
                 _ => property.Value.GetString()
             };
             if (value is double number && !double.IsFinite(number))
                 throw new JsonException("Valor numérico armazenado inválido.");
             config.SetValue(field, value);
         }
+        config.ApplyAppearanceDefaults(widgetType, catalogDefaults);
         return config;
+    }
+
+    private static DashboardWidgetAppearance ReadAppearance(JsonElement element)
+    {
+        var fields = new HashSet<string>(StringComparer.Ordinal);
+        var appearance = new DashboardWidgetAppearance();
+        foreach (var property in element.EnumerateObject())
+        {
+            if (!fields.Add(property.Name)) throw new JsonException("Campo de aparência armazenado duplicado.");
+            appearance = property.Name switch
+            {
+                "symbol" => appearance with { Symbol = property.Value.GetString() },
+                "primaryColor" => appearance with { PrimaryColor = property.Value.GetString() },
+                "warningColor" => appearance with { WarningColor = property.Value.GetString() },
+                "dangerColor" => appearance with { DangerColor = property.Value.GetString() },
+                "inactiveColor" => appearance with { InactiveColor = property.Value.GetString() },
+                "showLastUpdated" => appearance with
+                {
+                    ShowLastUpdated = property.Value.ValueKind == JsonValueKind.Null || property.Value.GetBoolean()
+                },
+                _ => throw new JsonException("Campo de aparência armazenado inválido.")
+            };
+        }
+        appearance.Validate();
+        return appearance;
     }
 
     private class DashboardWidgetRow : DashboardWidget

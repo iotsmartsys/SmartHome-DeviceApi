@@ -2,7 +2,7 @@
 
 ## EKM-CHG-0011 — Persistência da aparência dos widgets do Dashboard
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.1.
+**Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.1.
 
 O Arquiteto ordenou a formalização de [SHD-DASHBOARD-APPEARANCE-001@0.1](../specs/DASHBOARD-WIDGET-APPEARANCE.md)
 e aprovou as decisões DA-01 a DA-13 deste incremento. A ordem cobre autoria documental.
@@ -31,6 +31,14 @@ legível. A decisão resolve normativamente o conflito registrado no
 O parecer permanece histórico para o snapshot analisado. A especificação
 permanece em Draft 0.1 e a revisão documental está disponível para avaliação.
 
+
+Em 22/12/2026, o Arquiteto aprovou a versão 0.1 no snapshot `bc94f17` e
+autorizou a implementação integral, com parecer Ready em `099e11c` e contrato
+complementar iOS em `bc0f267`. A DA-13 continua aplicável. A homologação
+manual permanece sob responsabilidade do Arquiteto.
+
+A implementação da Device API e o build canônico foram entregues para revisão.
+A especificação permanece em `In Progress`. [Relatório de implementação](../reports/DASHBOARD-API-APPEARANCE/implementation/2026-12-22T231840Z-0.1-8b786208-9f99-4b5f-8da4-cc91a1696513-implementation.md).
 
 ## EKM-CHG-0010 — Evolução da Dashboard API
 

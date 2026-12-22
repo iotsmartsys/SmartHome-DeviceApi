@@ -14,6 +14,9 @@ public sealed record DashboardErrorResponse(string type, string title, int statu
         "isDefault", "displayOrder", "title", "widgetType", "dataMode", "refreshIntervalSeconds",
         "position", "position.x", "position.y", "position.width", "position.height",
         "config", "config.unit", "config.min", "config.max", "config.warningFrom", "config.dangerFrom",
+        "config.dangerBelow", "config.warningBelow", "config.appearance", "config.appearance.symbol",
+        "config.appearance.primaryColor", "config.appearance.warningColor", "config.appearance.dangerColor",
+        "config.appearance.inactiveColor", "config.appearance.showLastUpdated",
         "config.decimals", "config.showLastUpdated", "config.invertState", "config.onLabel", "config.onIcon",
         "config.offLabel", "config.offIcon", "config.openLabel", "config.openIcon", "config.closedLabel",
         "config.closedIcon", "config.pressedLabel", "config.pressedIcon", "config.releasedLabel", "config.releasedIcon"
