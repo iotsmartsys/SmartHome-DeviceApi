@@ -23,6 +23,15 @@ de atenção e perigo do Gauge, a ordem estrita entre limiares e a homologação
 manual correspondente, sob o mesmo regime experimental. A análise Ready em `cc506e6` permanece histórica, vinculada ao snapshot
 `629eb39` anterior à ampliação. A versão nominal 0.1 permanece em Draft.
 
+**DA-17 · Ordenação não decrescente dos limiares do Gauge.** O Arquiteto
+aprovou a alternativa C. A igualdade é válida em configurações novas e
+existentes, preservando a edição visual e a recuperação com configuração
+legível. A decisão resolve normativamente o conflito registrado no
+[parecer de implementabilidade](../reports/DASHBOARD-API-APPEARANCE/analysis/2026-12-22T230228Z-0.1-5f186b4a-7a15-498c-bd26-b9aef86949bf-implementability-analysis.md).
+O parecer permanece histórico para o snapshot analisado. A especificação
+permanece em Draft 0.1 e a revisão documental está disponível para avaliação.
+
+
 ## EKM-CHG-0010 — Evolução da Dashboard API
 
 **Estado:** Open. **Workflow:** Correções 0.3 submetidas à revisão técnica.
