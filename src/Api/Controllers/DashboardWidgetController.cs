@@ -18,10 +18,17 @@ public class DashboardWidgetController(ILogger<DashboardWidgetController> logger
     public async Task<IActionResult> AddDashboardWidgetAsync([FromRoute] long dashboardId, [FromBody] DashboardWidgetCreateRequest request,
         [FromServices] IDashboardService service, CancellationToken cancellationToken)
     {
-        var widget = await service.AddWidgetAsync(dashboardId, request.ToRequest(), cancellationToken);
-        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken)).ToDictionary(capability => capability.CapabilityId);
-        logger.LogInformation("Widget {WidgetId} criado no Dashboard {DashboardId}", widget.Id, dashboardId);
-        return CreatedAtRoute("GetDashboardById", new { dashboardId }, DashboardWidget.FromEntity(widget, capabilities.GetValueOrDefault(widget.CapabilityId)));
+        long widgetId = 0;
+        var response = await service.AddWidgetAsync(dashboardId, request.ToRequest(), (widget, capability) =>
+        {
+            var location = Url.RouteUrl("GetDashboardById", new { dashboardId }, Request.Scheme)
+                ?? throw new InvalidOperationException("Não foi possível gerar o endereço do dashboard.");
+            widgetId = widget.Id;
+            return new DashboardWriteResponse(HttpContext, DashboardWidget.FromEntity(widget, capability),
+                StatusCodes.Status201Created, location);
+        }, cancellationToken);
+        logger.LogInformation("Widget {WidgetId} criado no Dashboard {DashboardId}", widgetId, dashboardId);
+        return response;
     }
 
     [HttpPut("{widgetId}")]
@@ -30,9 +37,9 @@ public class DashboardWidgetController(ILogger<DashboardWidgetController> logger
     public async Task<IActionResult> UpdateDashboardWidgetAsync([FromRoute] long dashboardId, [FromRoute] long widgetId,
         [FromBody] DashboardWidgetUpdateRequest request, [FromServices] IDashboardService service, CancellationToken cancellationToken)
     {
-        var widget = await service.UpdateWidgetAsync(dashboardId, widgetId, request.ToRequest(), cancellationToken);
-        var capabilities = (await service.GetCapabilitiesAsync(cancellationToken)).ToDictionary(capability => capability.CapabilityId);
-        return Ok(DashboardWidget.FromEntity(widget, capabilities.GetValueOrDefault(widget.CapabilityId)));
+        return await service.UpdateWidgetAsync(dashboardId, widgetId, request.ToRequest(), (widget, capability) =>
+            new DashboardWriteResponse(HttpContext, DashboardWidget.FromEntity(widget, capability), StatusCodes.Status200OK),
+            cancellationToken);
     }
 
     [HttpDelete("{widgetId}")]

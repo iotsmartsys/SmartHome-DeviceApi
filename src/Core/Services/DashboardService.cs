@@ -22,12 +22,13 @@ internal class DashboardService(ILogger<DashboardService> logger, IDashboardRepo
         logger.LogInformation("Dashboard {DashboardId} criado", dashboard.Id);
         return dashboard;
     }
-    public async Task<Dashboard> UpdateAsync(long id, DashboardRequest request, CancellationToken cancellationToken)
+    public async Task<TResult> UpdateAsync<TResult>(long id, DashboardRequest request,
+        Func<Dashboard, IReadOnlyDictionary<int, DashboardCapability>, TResult> prepareResponse, CancellationToken cancellationToken)
     {
         ValidateId(id);
-        var dashboard = await repository.UpdateAsync(id, request, cancellationToken) ?? throw Missing("DASHBOARD_NOT_FOUND");
+        var response = await repository.UpdateAsync(id, request, prepareResponse, cancellationToken);
         logger.LogInformation("Dashboard {DashboardId} atualizado", id);
-        return dashboard;
+        return response;
     }
     public async Task DeleteAsync(long id, CancellationToken cancellationToken)
     {
@@ -35,16 +36,18 @@ internal class DashboardService(ILogger<DashboardService> logger, IDashboardRepo
         if (!await repository.DeleteAsync(id, cancellationToken)) throw Missing("DASHBOARD_NOT_FOUND");
         logger.LogInformation("Dashboard {DashboardId} excluído", id);
     }
-    public Task<DashboardWidget> AddWidgetAsync(long dashboardId, DashboardWidgetRequest request, CancellationToken cancellationToken)
+    public Task<TResult> AddWidgetAsync<TResult>(long dashboardId, DashboardWidgetRequest request,
+        Func<DashboardWidget, DashboardCapability, TResult> prepareResponse, CancellationToken cancellationToken)
     {
         ValidateId(dashboardId);
-        return repository.AddWidgetAsync(dashboardId, request, cancellationToken);
+        return repository.AddWidgetAsync(dashboardId, request, prepareResponse, cancellationToken);
     }
-    public Task<DashboardWidget> UpdateWidgetAsync(long dashboardId, long widgetId, DashboardWidgetRequest request, CancellationToken cancellationToken)
+    public Task<TResult> UpdateWidgetAsync<TResult>(long dashboardId, long widgetId, DashboardWidgetRequest request,
+        Func<DashboardWidget, DashboardCapability, TResult> prepareResponse, CancellationToken cancellationToken)
     {
         ValidateId(dashboardId);
         ValidateId(widgetId);
-        return repository.UpdateWidgetAsync(dashboardId, widgetId, request, cancellationToken);
+        return repository.UpdateWidgetAsync(dashboardId, widgetId, request, prepareResponse, cancellationToken);
     }
     public async Task DeleteWidgetAsync(long dashboardId, long widgetId, CancellationToken cancellationToken)
     {

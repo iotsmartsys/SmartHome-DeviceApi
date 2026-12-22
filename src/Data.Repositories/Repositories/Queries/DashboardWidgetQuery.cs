@@ -25,7 +25,7 @@ internal static class DashboardWidgetQuery
     public const string Update = @"
     UPDATE DashboardWidgets SET CapabilityId = @CapabilityId, Title = @Title, WidgetType = @WidgetType,
         DataMode = @DataMode, PositionX = @X, PositionY = @Y, Width = @Width, Height = @Height,
-        ConfigJson = @ConfigJson, RefreshIntervalSeconds = @RefreshIntervalSeconds, DisplayOrder = @DisplayOrder, UpdatedAt = @UpdatedAt
+        ConfigJson = COALESCE(@ConfigJson, ConfigJson), RefreshIntervalSeconds = @RefreshIntervalSeconds, DisplayOrder = @DisplayOrder, UpdatedAt = @UpdatedAt
     WHERE Id = @Id AND DashboardId = @DashboardId;
     ";
 

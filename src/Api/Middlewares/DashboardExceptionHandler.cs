@@ -14,19 +14,27 @@ public sealed class DashboardExceptionHandler(RequestDelegate next, ILogger<Dash
         if (!Routes.IsMatch(context.Request.Path.Value ?? "")) { await next(context); return; }
         try
         {
-            if (context.Request.Query.Count != 0)
-                throw new DashboardExceptionDomain("INVALID_REQUEST", "Esta rota não aceita filtros de consulta.", context.Request.Query.Keys.First());
             await next(context);
-            if (!context.Response.HasStarted && context.Response.StatusCode is 405 or 415)
+            if (!context.Response.HasStarted)
             {
-                var status = context.Response.StatusCode;
-                await Write(context, status, status == 405 ? "METHOD_NOT_ALLOWED" : "UNSUPPORTED_MEDIA_TYPE",
-                    status == 405 ? "Método não suportado." : "Tipo de mídia não suportado.", null);
+                var code = context.Response.StatusCode switch
+                {
+                    400 => "INVALID_REQUEST",
+                    405 => "METHOD_NOT_ALLOWED",
+                    415 => "UNSUPPORTED_MEDIA_TYPE",
+                    _ => null
+                };
+                if (code is not null)
+                    await WriteAsync(context, code);
             }
         }
         catch (DashboardExceptionDomain ex) when (!context.Response.HasStarted)
         {
-            await Write(context, DashboardErrorResponse.GetStatusCode(ex.Code), ex.Code, ex.Message, ex.Field);
+            await WriteAsync(context, ex.Code, ex.Field);
+        }
+        catch (BadHttpRequestException ex) when (!context.Response.HasStarted && ex.StatusCode == 400)
+        {
+            await WriteAsync(context, "INVALID_REQUEST");
         }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
@@ -35,18 +43,19 @@ public sealed class DashboardExceptionHandler(RequestDelegate next, ILogger<Dash
         catch (Exception ex) when (!context.Response.HasStarted)
         {
             var unavailable = ex is TimeoutException || ex is MySqlException sql &&
-                (sql.IsTransient || sql.Number is 1040 or 1042 or 1043 or 2002 or 2003 or 2006 or 2013 or -1);
+                (sql.IsTransient || sql.Number is 1040 or 1042 or 1043 or 2002 or 2003 or 2006 or 2013 or 1205 or 1213 or -1);
             logger.LogError("Dashboard request failed ({ExceptionType}); unavailable={Unavailable}", ex.GetType().Name, unavailable);
-            await Write(context, unavailable ? 503 : 500, unavailable ? "DATA_SOURCE_UNAVAILABLE" : "INTERNAL_ERROR",
-                unavailable ? "Fonte de dados indisponível." : "Falha ao processar a requisição.", null);
+            await WriteAsync(context, unavailable ? "DATA_SOURCE_UNAVAILABLE" : "INTERNAL_ERROR");
         }
     }
-    private static Task Write(HttpContext context, int status, string code, string message, string? field)
+    private static Task WriteAsync(HttpContext context, string code, string? field = null)
     {
-        context.Response.StatusCode = status;
-        context.Response.ContentType = "application/json; charset=utf-8";
+        var problem = DashboardErrorResponse.Create(code, field);
+        context.Response.StatusCode = problem.status;
+        context.Response.ContentType = DashboardErrorResponse.MediaType;
+        context.Response.ContentLength = null;
         // No response/body from a previously failed write should be advertised as a created resource.
         context.Response.Headers.Remove("Location");
-        return context.Response.WriteAsync(JsonConvert.SerializeObject(DashboardErrorResponse.Create(code, message, field)), context.RequestAborted);
+        return context.Response.WriteAsync(JsonConvert.SerializeObject(problem), context.RequestAborted);
     }
 }

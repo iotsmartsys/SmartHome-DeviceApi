@@ -1,27 +1,65 @@
 using Api.Models;
-using Microsoft.AspNetCore.Mvc;
+using Core.Exceptions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Net.Http.Headers;
 
 // Runs before ApiController's automatic 400/415 filters, only on Dashboard endpoints.
-public sealed class DashboardRequestFilter : ActionFilterAttribute
+public sealed class DashboardRequestFilter : ActionFilterAttribute, IAsyncResourceFilter
 {
     public DashboardRequestFilter() => Order = -3000;
 
-    public override void OnActionExecuting(ActionExecutingContext context)
+    public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)
     {
         var request = context.HttpContext.Request;
+        if (request.Query.Count != 0)
+            throw new DashboardExceptionDomain("INVALID_REQUEST", "Esta rota não aceita filtros de consulta.");
+
         if (HttpMethods.IsPost(request.Method) || HttpMethods.IsPut(request.Method))
         {
-            var mediaType = request.ContentType?.Split(';')[0].Trim();
-            if (mediaType is null || !(mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase) ||
-                mediaType.StartsWith("application/", StringComparison.OrdinalIgnoreCase) && mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase)))
+            if (!MediaTypeHeaderValue.TryParse(request.ContentType, out var contentType))
+                throw UnsupportedMediaType();
+
+            var mediaType = contentType.MediaType.Value!;
+            if (!mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase) &&
+                !(mediaType.StartsWith("application/", StringComparison.OrdinalIgnoreCase) &&
+                  mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase)))
+                throw UnsupportedMediaType();
+
+            var encoding = contentType.Encoding;
+            if (contentType.Charset.HasValue && encoding?.CodePage is not (65001 or 1200))
+                throw UnsupportedMediaType();
+
+            // Newtonsoft's reader also accepts JavaScript syntax. Validate JSON syntax before binding,
+            // then let the existing converter enforce case, member uniqueness, types and null semantics.
+            request.EnableBuffering();
+            try
             {
-                context.Result = new ObjectResult(DashboardErrorResponse.Create("UNSUPPORTED_MEDIA_TYPE", "O corpo deve usar JSON."))
-                { StatusCode = StatusCodes.Status415UnsupportedMediaType };
-                return;
+                using var reader = new StreamReader(request.Body, encoding ?? Encoding.UTF8, leaveOpen: true);
+                using var document = JsonDocument.Parse(await reader.ReadToEndAsync(request.HttpContext.RequestAborted));
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    throw new DashboardExceptionDomain("INVALID_REQUEST", "O corpo deve ser um objeto JSON.");
+            }
+            catch (JsonException)
+            {
+                throw new DashboardExceptionDomain("INVALID_REQUEST", "O corpo deve usar sintaxe JSON válida.");
+            }
+            finally
+            {
+                request.Body.Position = 0;
             }
         }
+
+        await next();
+    }
+
+    private static DashboardExceptionDomain UnsupportedMediaType() =>
+        new("UNSUPPORTED_MEDIA_TYPE", "O corpo deve usar JSON em codificação suportada.");
+
+    public override void OnActionExecuting(ActionExecutingContext context)
+    {
         foreach (var name in new[] { "dashboardId", "widgetId", "capabilityId" })
         {
             if (context.RouteData.Values.TryGetValue(name, out var value) &&
@@ -34,10 +72,8 @@ public sealed class DashboardRequestFilter : ActionFilterAttribute
             var unsupported = errors.Any(entry => Find<UnsupportedContentTypeException>(entry.Error.Exception) is not null);
             var json = errors.Select(entry => Find<DashboardJsonException>(entry.Error.Exception)).FirstOrDefault(error => error is not null);
             var code = unsupported ? "UNSUPPORTED_MEDIA_TYPE" : json?.Code ?? "INVALID_REQUEST";
-            var field = unsupported ? null : json?.Field ?? errors.FirstOrDefault().Key ?? "request";
-            context.Result = new ObjectResult(DashboardErrorResponse.Create(code, "Requisição inválida.", field))
-            { StatusCode = DashboardErrorResponse.GetStatusCode(code) };
-            return;
+            var field = unsupported ? null : json?.Field ?? errors.FirstOrDefault().Key;
+            throw new DashboardExceptionDomain(code, "Requisição inválida.", field);
         }
         foreach (var model in context.ActionArguments.Values.OfType<ISelfValidate>()) model.Validate();
     }

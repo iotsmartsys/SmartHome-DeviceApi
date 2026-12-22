@@ -26,6 +26,7 @@ public class DashboardWidget
     {
         var old = (CapabilityId, Title, WidgetType, DataMode, X, Y, Width, Height, RefreshIntervalSeconds, DisplayOrder);
         var oldConfig = Config.Copy();
+        var wasUnreadable = ConfigurationInvalid;
         if (create || request.CapabilityIdSpecified) CapabilityId = request.CapabilityId ?? 0;
         if (create || request.WidgetTypeSpecified) WidgetType = request.WidgetType!;
         DashboardValidation.Number(CapabilityId, "capabilityId", "INVALID_REQUEST", 1, int.MaxValue);
@@ -63,7 +64,7 @@ public class DashboardWidget
         }
         if (ConfigurationInvalid) throw DashboardValidation.Invalid("INVALID_WIDGET_CONFIG", "config");
         Config.Validate(WidgetType);
-        var changed = old != (CapabilityId, Title, WidgetType, DataMode, X, Y, Width, Height, RefreshIntervalSeconds, DisplayOrder) || !Config.HasSameValues(oldConfig);
+        var changed = old != (CapabilityId, Title, WidgetType, DataMode, X, Y, Width, Height, RefreshIntervalSeconds, DisplayOrder) || wasUnreadable != ConfigurationInvalid || !Config.HasSameValues(oldConfig);
         if (create) CreatedAt = DashboardValidation.UtcNow();
         else if (changed) UpdatedAt = DashboardValidation.UtcNow();
         return create || changed;
