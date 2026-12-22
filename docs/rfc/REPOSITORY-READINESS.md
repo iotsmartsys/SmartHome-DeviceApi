@@ -26,3 +26,9 @@ desse recorte.
 ## Validade e execução
 
 Baseline de código cbbad5a. Alteração material no contrato, fronteiras ou dependências exige reavaliação do alcance. Aprovação revogada suspende habilitação. Não se exige nova aprovação para cada tarefa conforme no mesmo recorte. Implementação exige análise Ready da versão funcional e ordem humana; testes/HTTP/banco/deploy continuam sujeitos a autorização própria. Não se declara conclusão da funcionalidade nem qualificação global do repositório.
+
+## Extensão experimental para aparência dos widgets
+
+O incremento de persistência das configurações visuais está abrangido pela
+[decisão DA-13 do Arquiteto](EKM-CHANGELOG.md#ekom-chg-0011--persistência-da-aparência-dos-widgets-do-dashboard).
+O registro acima conserva o resultado e o alcance da avaliação histórica.
