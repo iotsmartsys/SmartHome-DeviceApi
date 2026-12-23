@@ -2,12 +2,16 @@
 
 ## EKM-CHG-0012 — Estilo do Gauge e ordenação dos widgets
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.2.
+**Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.2.
 
 O Arquiteto aprovou as decisões DA-01 a DA-11 do incremento e ordenou a
 consolidação documental de [SHD-DASHBOARD-STYLE-ORDER-001@0.2](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md).
 
-**Revisão 0.2 [`Draft`].** A ordem documental incorpora DA-13 a DA-15
+O Arquiteto aprovou o snapshot `6722700` e autorizou a implementação integral após a reanálise `Ready` publicada em `fe29534`.
+
+**Implementação.** Código e build entregues para revisão independente. A homologação manual permanece pendente. [Relatório de implementação](../reports/DASHBOARD-API-V1/implementation/2026-12-23T040010Z-0.2-34ffc5d1-dbe9-4fb8-9d77-83529a173258-implementation.md).
+
+**Revisão documental 0.2.** A ordem documental incorpora DA-13 a DA-15
 em resposta aos pareceres `17fa98f` e `e43e4de`. A última sequência
 confirmada passa a reger a edição. A recuperação do teto usa normalização
 confirmada e a incerteza bloqueia novas escritas de ordem no Dashboard

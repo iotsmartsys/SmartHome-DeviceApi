@@ -218,6 +218,55 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
         }
     }
 
+    public async Task<TResult> UpdateWidgetOrderAsync<TResult>(long dashboardId, IReadOnlyList<long> widgetIds,
+        Func<IReadOnlyList<long>, TResult> prepareResponse, CancellationToken cancellationToken)
+    {
+        using var current = await BeginWriteAsync(cancellationToken);
+        var phase = "validation";
+        try
+        {
+            var dashboard = await connection.QuerySingleOrDefaultAsync<Dashboard>(new CommandDefinition(
+                DashboardQuery.GetById, new { id = dashboardId }, transaction: current, cancellationToken: cancellationToken));
+            if (dashboard is null) throw Missing("DASHBOARD_NOT_FOUND");
+
+            var rows = await connection.QueryAsync<(long Id, int DisplayOrder)>(new CommandDefinition(
+                DashboardWidgetQuery.GetOrderByDashboardId, new { dashboardId }, transaction: current, cancellationToken: cancellationToken));
+            var ranks = rows.ToDictionary(row => row.Id, row => row.DisplayOrder);
+            if (widgetIds.Count != ranks.Count || widgetIds.Any(id => !ranks.ContainsKey(id)))
+                throw new DashboardExceptionDomain("WIDGET_ORDER_CONFLICT", "A lista não corresponde aos widgets do Dashboard.");
+
+            phase = "mutation";
+            var updatedAt = DateTime.UtcNow;
+            for (var displayOrder = 0; displayOrder < widgetIds.Count; displayOrder++)
+            {
+                var widgetId = widgetIds[displayOrder];
+                if (ranks[widgetId] == displayOrder) continue;
+                var command = new CommandDefinition(DashboardWidgetQuery.UpdateOrder,
+                    new { dashboardId, widgetId, displayOrder, updatedAt }, transaction: current, cancellationToken: cancellationToken);
+                await connection.ExecuteAsync(command);
+            }
+
+            phase = "preparation";
+            var response = prepareResponse(widgetIds);
+            cancellationToken.ThrowIfCancellationRequested();
+            phase = "commit";
+            current.Commit();
+            return response;
+        }
+        catch (Exception exception)
+        {
+            var rolledBack = Rollback(current);
+            logger.LogError("Falha em {Operation} na fase {Phase}; tipo={ExceptionType}; rollback retornou={RollbackReturned}; commit incerto={CommitUncertain}",
+                nameof(UpdateWidgetOrderAsync), phase, exception.GetType().Name, rolledBack, phase == "commit");
+            throw;
+        }
+        finally
+        {
+            transaction = null;
+            connection.Close();
+        }
+    }
+
     private async Task<(DashboardWidget Widget, DashboardCapability Source, bool Changed)> PrepareWidgetAsync(long dashboardId, long? widgetId, DashboardWidgetRequest request, CancellationToken cancellationToken)
     {
         var dashboard = await GetByIdAsync(dashboardId, cancellationToken) ?? throw Missing("DASHBOARD_NOT_FOUND");
@@ -239,6 +288,13 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
                 throw new DashboardExceptionDomain("DEVICE_CAPABILITY_MISMATCH", "Device não pertence à capability.", "deviceId");
         }
         var changed = widget.Update(request, type, source, create: !widgetId.HasValue);
+        if (!widgetId.HasValue && !request.DisplayOrderSpecified)
+        {
+            var maximum = dashboard.Widgets.Select(existing => existing.DisplayOrder).DefaultIfEmpty(-1).Max();
+            if (maximum == int.MaxValue)
+                throw new DashboardExceptionDomain("DISPLAY_ORDER_LIMIT_REACHED", "Limite da ordenação automática atingido.");
+            widget.DisplayOrder = maximum + 1;
+        }
         return (widget, source, changed);
     }
 
@@ -252,9 +308,11 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
             await connection.QuerySingleAsync<int>(command);
             return transaction;
         }
-        catch
+        catch (Exception exception)
         {
-            Rollback(transaction);
+            var rolledBack = Rollback(transaction);
+            logger.LogError("Falha ao adquirir a trava de escrita do Dashboard; tipo={ExceptionType}; rollback retornou={RollbackReturned}",
+                exception.GetType().Name, rolledBack);
             transaction.Dispose();
             transaction = null;
             connection.Close();
@@ -390,6 +448,7 @@ internal class DashboardRepository(ILogger<DashboardRepository> logger, IDbConne
                 "warningColor" => appearance with { WarningColor = property.Value.GetString() },
                 "dangerColor" => appearance with { DangerColor = property.Value.GetString() },
                 "inactiveColor" => appearance with { InactiveColor = property.Value.GetString() },
+                "style" => appearance with { Style = property.Value.GetString() ?? DashboardWidgetAppearance.DefaultStyle },
                 "showLastUpdated" => appearance with
                 {
                     ShowLastUpdated = property.Value.ValueKind == JsonValueKind.Null || property.Value.GetBoolean()

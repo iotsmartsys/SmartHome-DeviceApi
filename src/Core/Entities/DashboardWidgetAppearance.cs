@@ -8,8 +8,11 @@ public sealed record DashboardWidgetAppearance(
     string? WarningColor = null,
     string? DangerColor = null,
     string? InactiveColor = null,
-    bool ShowLastUpdated = true)
+    bool ShowLastUpdated = true,
+    string Style = DashboardWidgetAppearance.DefaultStyle)
 {
+    public const string DefaultStyle = "arc";
+
     private static readonly Regex SymbolSyntax = new(@"\Asf:[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*\z", RegexOptions.NonBacktracking);
     private static readonly Regex ColorSyntax = new(@"\A#[0-9A-Fa-f]{6}\z", RegexOptions.NonBacktracking);
 
@@ -20,6 +23,13 @@ public sealed record DashboardWidgetAppearance(
         Validate(WarningColor, ColorSyntax, "warningColor");
         Validate(DangerColor, ColorSyntax, "dangerColor");
         Validate(InactiveColor, ColorSyntax, "inactiveColor");
+        ValidateStyle();
+    }
+
+    public void ValidateStyle()
+    {
+        if (Style is not (DefaultStyle or "bar"))
+            throw DashboardValidation.Invalid("INVALID_WIDGET_CONFIG", "config.appearance.style");
     }
 
     private static void Validate(string? value, Regex syntax, string field)

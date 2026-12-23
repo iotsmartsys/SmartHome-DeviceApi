@@ -46,7 +46,7 @@ gates obrigatórios enquanto seu processo não estiver especificado e aprovado.
 | Métricas de device | `EKM-GAP-0001` | `src/Api/Controllers/DeviceMetricsController.cs`, `src/Data.Repositories/Repositories/DeviceMetricsRepository.cs` | Código, schema MySQL parcial e build da API; `tests/Api.Tests` é registro histórico `Retired`, não evidência | Mapped |
 | Capability Types por id | `SHD-CAPABILITY-TYPE-ID-001@0.2` + `EKM-GAP-0001` | `src/Api/Controllers/CapabilityTypeController.cs`, modelo HTTP, contrato do Core e repositório/queries correspondentes | Versão 0.2 Done; build aprovado, validação e testes aceitos pelo Arquiteto | Mapped |
 | Dashboard API v1 | [SHD-DASHBOARD-API-V1-001@0.3](../specs/DASHBOARD-API-V1.md) | Dashboard controllers/models, IDashboardService/Resolvers, entidades e queries Dapper | Ready; entrega anterior rejeitada; [reimplementação e build](../reports/DASHBOARD-API-V1/implementation/2026-09-05T233757Z-0.3-c7fc139b-4018-4bea-b6d3-6b35860a446a-reimplementation.md) para Revisão, aceite operacional pendente | In Progress |
-| Estilo do Gauge e ordem dos widgets | [SHD-DASHBOARD-STYLE-ORDER-001@0.2](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md) | Aparência do Gauge, ordenação atômica e criação sob a trava | Decisão experimental em EKM-CHG-0012 | Draft 0.2 |
+| Estilo do Gauge e ordem dos widgets | [SHD-DASHBOARD-STYLE-ORDER-001@0.2](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md) | `DashboardWidgetController`, aparência comum e `DashboardRepository` | EKM-CHG-0012. Código e build entregues para revisão. Homologação manual pendente | Approved / In Progress 0.2 |
 | Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.3](../specs/DASHBOARD-API-EVOLUTION.md), EKM-CHG-0010 | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. DC-01.1 rege a criação sem confirmação. [Homologação](DASHBOARD-0.2-HOMOLOGACAO.md) e [planejamento](DASHBOARD-EVOLUTION-PLANNING.md) | Device API 0.3 implementada sob exceção experimental de EKM-CHG-0010. Revisão e homologação pendentes | Draft 0.3 |
 | Aparência persistida dos widgets | [SHD-DASHBOARD-APPEARANCE-001@0.1](../specs/DASHBOARD-WIDGET-APPEARANCE.md), EKM-CHG-0011 | Aparência compartilhada e limiares do Gauge em `config`, persistidos no `ConfigJson` existente | Device API disponível para revisão. Homologação manual pelo Arquiteto pendente | Approved / In Progress 0.1 |
 | Configuração por arquivo da connection string | [SHD-DOCKER-SECRETS-001@0.1](../specs/DOCKER-SWARM-SECRETS.md) | Bootstrap de `src/Api/Program.cs`, provider KeyPerFile e testes sintéticos específicos | [Builds e validação final](../reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033921Z-0.1-1bf5a80e-5377-4d87-b3ca-894456a1df06-final-validation.md); 23/23 testes aprovados | Approved / Done; integração em main autorizada pelo Arquiteto |
@@ -65,7 +65,7 @@ SmartHome-DeviceApi
 │   ├── Repository Readiness (Ready no recorte aprovado)
 │   ├── Estado composto de ar-condicionado (0.2; código/build entregues; validação pendente)
 │   ├── Dashboard API v1 (In Progress; reimplementação para Revisão)
-│   ├── Estilo do Gauge e ordem dos widgets (Draft 0.2)
+│   ├── Estilo do Gauge e ordem dos widgets (Approved / In Progress 0.2)
 │   ├── Evolução da Dashboard API (Draft 0.3; manutenção básica e DC-01.1)
 │   ├── Aparência persistida dos widgets (Approved / In Progress 0.1)
 │   ├── Suíte HTTP Dashboard (In Progress; criada/compilada, não executada)
@@ -90,7 +90,8 @@ flowchart LR
     ACAPI --> ACCORE[AirConditionerState / CapabilityRepository]
     ACCORE --> ACDB[Capabilities.Value: JSON textual]
     DASHSPEC[SHD-DASHBOARD-API-V1-001 In Progress] -->|contrato| DASHAPI[Dashboard controllers / Models]
-    DASHSPEC -->|incremento| DASHSTYLEORDER[SHD-DASHBOARD-STYLE-ORDER-001 Draft 0.2]
+    DASHSPEC -->|incremento| DASHSTYLEORDER[SHD-DASHBOARD-STYLE-ORDER-001 Approved / In Progress 0.2]
+    DASHSTYLEORDER -->|config.appearance.style e PUT widgets/order| DASHAPI
     DASHAPPEARANCE[Aparência e limiares do Gauge 0.1 In Progress] -->|emenda| DASHSPEC
     DASHAPPEARANCE -->|complementa| DASHEVOL
     DASHAPPEARANCE -->|config.appearance e limiares| DASHCORE

@@ -4,15 +4,15 @@
 
 **Versão:** 0.2
 
-**Estado do workflow:** Rascunho [`Draft`]
+**Estado do workflow:** Em andamento [`In Progress`]
 
 **Classe da fonte:** Normativa
 
-**Aprovação normativa:** Pendente. As referências DA-01 a DA-11 identificam as decisões da ordem de consolidação. As decisões DA-12 a DA-15 foram aprovadas nas ordens de revisão documental. Esta versão sucede a 0.1 da mesma especificação.
+**Aprovação normativa:** Aprovada [`Approved`] pelo Arquiteto para o snapshot `6722700`, com ordem de implementação integral da revisão 0.2 e análise `Ready` em `fe29534`.
 
 **Investigação:** [Estilo e ordenação em adc8a67](../reports/DASHBOARD-API-V1/investigation/2026-12-23T031650Z-dashboard-estilo-e-ordenacao.md).
 
-**Coordenação:** [IOS-DASHBOARD-STYLE-ORDER-001@0.2](https://github.com/marceloc312/iotsmarthome/blob/docs/ios-dashboard-investigation/docs/specs/IOS-DASHBOARD-STYLE-AND-ORDER.md).
+**Coordenação:** [IOS-DASHBOARD-STYLE-ORDER-001@0.2](https://github.com/marceloc312/iotsmarthome/blob/98372f7/docs/specs/IOS-DASHBOARD-STYLE-AND-ORDER.md).
 
 ## 1. Autoridade e escopo
 
@@ -100,4 +100,4 @@ Usar uma instalação de homologação com dados sintéticos e dois clientes, me
 
 ## 6. Regime experimental (DA-11)
 
-O [registro da decisão](../rfc/EKM-CHANGELOG.md#ekm-chg-0012--estilo-do-gauge-e-ordenação-dos-widgets) estende a revogação experimental de Repository Readiness a este incremento nos dois repositórios até conclusão, cancelamento ou nova decisão do Arquiteto. A extensão cobre as condições derivadas de entrada, inclusive nova qualificação ou extensão de contrato de engenharia. [SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) segue aplicável no seu alcance aprovado, assim como os demais mecanismos EKOM, a análise de implementabilidade, a revisão e a homologação pelo Arquiteto. Esta ordem cobre consolidação documental.
+O [registro da decisão](../rfc/EKM-CHANGELOG.md#ekm-chg-0012--estilo-do-gauge-e-ordenação-dos-widgets) estende a revogação experimental de Repository Readiness a este incremento nos dois repositórios até conclusão, cancelamento ou nova decisão do Arquiteto. A extensão cobre as condições derivadas de entrada, inclusive nova qualificação ou extensão de contrato de engenharia. [SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) segue aplicável no seu alcance aprovado, assim como os demais mecanismos EKOM, a análise de implementabilidade, a revisão e a homologação pelo Arquiteto.

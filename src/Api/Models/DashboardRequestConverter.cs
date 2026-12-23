@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
+using System.Globalization;
 
 namespace Api.Models;
 
@@ -11,6 +12,7 @@ public sealed class DashboardRequestConverter : JsonConverter
     public override bool CanConvert(Type objectType) =>
         typeof(DashboardWriteRequest).IsAssignableFrom(objectType) ||
         typeof(DashboardWidgetWriteRequest).IsAssignableFrom(objectType) ||
+        objectType == typeof(DashboardWidgetOrderRequest) ||
         objectType == typeof(DashboardPositionRequest) || objectType == typeof(DashboardWidgetConfig) ||
         objectType == typeof(DashboardWidgetAppearance);
 
@@ -36,6 +38,22 @@ public sealed class DashboardRequestConverter : JsonConverter
                 throw Invalid("config.appearance");
             throw Invalid(prefix);
         }
+        if (objectType == typeof(DashboardWidgetOrderRequest))
+        {
+            if (body.Count != 1 || body["widgetIds"] is not JArray ids)
+                throw Invalid("widgetIds");
+            var widgetIds = new long[ids.Count];
+            for (var index = 0; index < ids.Count; index++)
+            {
+                var item = ids[index];
+                if (item.Type != JTokenType.Integer ||
+                    !long.TryParse(item.ToString(Formatting.None), NumberStyles.AllowLeadingSign,
+                        CultureInfo.InvariantCulture, out widgetIds[index]))
+                    throw Invalid("widgetIds");
+            }
+            return new DashboardWidgetOrderRequest(widgetIds);
+        }
+
         var contract = (JsonObjectContract)serializer.ContractResolver.ResolveContract(objectType);
         foreach (var member in body.Properties())
         {
