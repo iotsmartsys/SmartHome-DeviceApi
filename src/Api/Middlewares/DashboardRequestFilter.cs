@@ -23,9 +23,10 @@ public sealed class DashboardRequestFilter : ActionFilterAttribute, IAsyncResour
                 throw UnsupportedMediaType();
 
             var mediaType = contentType.MediaType.Value!;
-            if (!mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase) &&
-                !(mediaType.StartsWith("application/", StringComparison.OrdinalIgnoreCase) &&
-                  mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase)))
+            var isOrderRoute = context.ActionDescriptor.AttributeRouteInfo?.Name == DashboardWidgetController.OrderRouteName;
+            var isJsonSuffix = mediaType.StartsWith("application/", StringComparison.OrdinalIgnoreCase) &&
+                mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase);
+            if (!mediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase) && (isOrderRoute || !isJsonSuffix))
                 throw UnsupportedMediaType();
 
             var encoding = contentType.Encoding;

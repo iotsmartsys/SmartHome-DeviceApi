@@ -10,13 +10,13 @@ public sealed record DashboardErrorResponse(string type, string title, int statu
 
     private static readonly HashSet<string> PublicFields = new(StringComparer.Ordinal)
     {
-        "id", "dashboardId", "widgetId", "capabilityId", "deviceId", "name", "description", "layoutType",
+        "id", "dashboardId", "widgetId", "widgetIds", "capabilityId", "deviceId", "name", "description", "layoutType",
         "isDefault", "displayOrder", "title", "widgetType", "dataMode", "refreshIntervalSeconds",
         "position", "position.x", "position.y", "position.width", "position.height",
         "config", "config.unit", "config.min", "config.max", "config.warningFrom", "config.dangerFrom",
         "config.dangerBelow", "config.warningBelow", "config.appearance", "config.appearance.symbol",
         "config.appearance.primaryColor", "config.appearance.warningColor", "config.appearance.dangerColor",
-        "config.appearance.inactiveColor", "config.appearance.showLastUpdated",
+        "config.appearance.inactiveColor", "config.appearance.showLastUpdated", "config.appearance.style",
         "config.decimals", "config.showLastUpdated", "config.invertState", "config.onLabel", "config.onIcon",
         "config.offLabel", "config.offIcon", "config.openLabel", "config.openIcon", "config.closedLabel",
         "config.closedIcon", "config.pressedLabel", "config.pressedIcon", "config.releasedLabel", "config.releasedIcon"
@@ -48,6 +48,8 @@ public sealed record DashboardErrorResponse(string type, string title, int statu
         "CAPABILITY_NOT_FOUND" => "Capability não encontrada",
         "DEVICE_NOT_FOUND" => "Dispositivo não encontrado",
         "WIDGET_TYPE_NOT_FOUND" => "Tipo de widget não encontrado",
+        "WIDGET_ORDER_CONFLICT" => "A lista não corresponde aos widgets do Dashboard",
+        "DISPLAY_ORDER_LIMIT_REACHED" => "Limite da ordenação automática atingido",
         "METHOD_NOT_ALLOWED" => "Método não permitido",
         "UNSUPPORTED_MEDIA_TYPE" => "Tipo de mídia não suportado",
         "WIDGET_TYPE_DISABLED" => "Tipo de widget desabilitado",
@@ -63,6 +65,7 @@ public sealed record DashboardErrorResponse(string type, string title, int statu
     {
         "DASHBOARD_NOT_FOUND" or "WIDGET_NOT_FOUND" or "CAPABILITY_NOT_FOUND" or "DEVICE_NOT_FOUND" or "WIDGET_TYPE_NOT_FOUND" => 404,
         "WIDGET_TYPE_DISABLED" or "INVALID_WIDGET_FOR_CAPABILITY" or "UNSUPPORTED_CAPABILITY_DATA_TYPE" or "DEVICE_CAPABILITY_MISMATCH" => 422,
+        "WIDGET_ORDER_CONFLICT" or "DISPLAY_ORDER_LIMIT_REACHED" => 409,
         "METHOD_NOT_ALLOWED" => 405,
         "UNSUPPORTED_MEDIA_TYPE" => 415,
         "DATA_SOURCE_UNAVAILABLE" => 503,

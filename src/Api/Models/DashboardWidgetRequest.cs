@@ -67,3 +67,10 @@ public abstract class DashboardWidgetWriteRequest
 public sealed class DashboardWidgetCreateRequest : DashboardWidgetWriteRequest;
 
 public sealed class DashboardWidgetUpdateRequest : DashboardWidgetWriteRequest;
+
+[JsonConverter(typeof(DashboardRequestConverter))]
+public sealed record DashboardWidgetOrderRequest(IReadOnlyList<long> widgetIds);
+
+public sealed record DashboardWidgetOrderItem(long id, int displayOrder);
+
+public sealed record DashboardWidgetOrderResponse(IReadOnlyList<DashboardWidgetOrderItem> items);

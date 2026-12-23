@@ -33,4 +33,13 @@ internal static class DashboardWidgetQuery
     DELETE FROM DashboardWidgets WHERE Id = @widgetId AND DashboardId = @dashboardId;
     ";
 
+    public const string GetOrderByDashboardId = @"
+    SELECT Id, DisplayOrder FROM DashboardWidgets WHERE DashboardId = @dashboardId;
+    ";
+
+    public const string UpdateOrder = @"
+    UPDATE DashboardWidgets SET DisplayOrder = @displayOrder, UpdatedAt = @updatedAt
+    WHERE Id = @widgetId AND DashboardId = @dashboardId;
+    ";
+
 }

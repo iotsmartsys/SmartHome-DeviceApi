@@ -55,6 +55,19 @@ internal class DashboardService(ILogger<DashboardService> logger, IDashboardRepo
         ValidateId(widgetId, nameof(widgetId));
         if (!await repository.DeleteWidgetAsync(dashboardId, widgetId, cancellationToken)) throw Missing("WIDGET_NOT_FOUND");
     }
+    public Task<TResult> UpdateWidgetOrderAsync<TResult>(long dashboardId, IReadOnlyList<long> widgetIds,
+        Func<IReadOnlyList<long>, TResult> prepareResponse, CancellationToken cancellationToken)
+    {
+        ValidateId(dashboardId, nameof(dashboardId));
+        var seen = new HashSet<long>();
+        foreach (var id in widgetIds)
+        {
+            if (id <= 0 || !seen.Add(id))
+                throw new DashboardExceptionDomain("INVALID_REQUEST", "widgetIds deve conter identificadores positivos e únicos.", nameof(widgetIds));
+        }
+        return repository.UpdateWidgetOrderAsync(dashboardId, widgetIds, prepareResponse, cancellationToken);
+    }
+
     public Task<IEnumerable<DashboardWidgetType>> GetWidgetTypesAsync(CancellationToken cancellationToken) => repository.GetWidgetTypesAsync(cancellationToken);
     public Task<IEnumerable<DashboardCapability>> GetCapabilitiesAsync(CancellationToken cancellationToken) => repository.GetCapabilitiesAsync(cancellationToken);
     public async Task<DashboardCapability> GetCapabilityByIdAsync(int id, CancellationToken cancellationToken)

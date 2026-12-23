@@ -12,9 +12,16 @@ public sealed record DashboardWidgetAppearance
     public string? dangerColor { get; set; }
     public string? inactiveColor { get; set; }
     public bool? showLastUpdated { get; set; }
+    public string? style { get; set; }
 
-    public Core.Entities.DashboardWidgetAppearance ToEntity() =>
-        new(symbol, primaryColor, warningColor, dangerColor, inactiveColor, showLastUpdated ?? true);
+    public Core.Entities.DashboardWidgetAppearance ToEntity()
+    {
+        var appearance = new Core.Entities.DashboardWidgetAppearance(
+            symbol, primaryColor, warningColor, dangerColor, inactiveColor, showLastUpdated ?? true,
+            style ?? Core.Entities.DashboardWidgetAppearance.DefaultStyle);
+        appearance.ValidateStyle();
+        return appearance;
+    }
 
     public static DashboardWidgetAppearance FromEntity(Core.Entities.DashboardWidgetAppearance entity) => new()
     {
@@ -23,6 +30,7 @@ public sealed record DashboardWidgetAppearance
         warningColor = entity.WarningColor,
         dangerColor = entity.DangerColor,
         inactiveColor = entity.InactiveColor,
-        showLastUpdated = entity.ShowLastUpdated
+        showLastUpdated = entity.ShowLastUpdated,
+        style = entity.Style
     };
 }

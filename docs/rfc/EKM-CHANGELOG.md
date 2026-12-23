@@ -1,5 +1,38 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0012 — Estilo do Gauge e ordenação dos widgets
+
+**Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.2.
+
+O Arquiteto aprovou as decisões DA-01 a DA-11 do incremento e ordenou a
+consolidação documental de [SHD-DASHBOARD-STYLE-ORDER-001@0.2](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md).
+
+O Arquiteto aprovou o snapshot `6722700` e autorizou a implementação integral após a reanálise `Ready` publicada em `fe29534`.
+
+**Implementação.** Código e build entregues para revisão independente. A homologação manual permanece pendente. [Relatório de implementação](../reports/DASHBOARD-API-V1/implementation/2026-12-23T040010Z-0.2-34ffc5d1-dbe9-4fb8-9d77-83529a173258-implementation.md).
+
+**Revisão documental 0.2.** A ordem documental incorpora DA-13 a DA-15
+em resposta aos pareceres `17fa98f` e `e43e4de`. A última sequência
+confirmada passa a reger a edição. A recuperação do teto usa normalização
+confirmada e a incerteza bloqueia novas escritas de ordem no Dashboard
+afetado até releitura bem-sucedida. O contrato HTTP de ordenação e a
+decisão experimental DA-11 permanecem vigentes nos respectivos alcances.
+
+**DA-12 · Limite da ordenação automática.** Em revisão exclusivamente
+documental, o Arquiteto aprovou HTTP 409 `DISPLAY_ORDER_LIMIT_REACHED`
+quando o POST omite `displayOrder` e o maior valor já está no teto de Int32.
+O iOS preserva o rascunho e orienta a reorganização. Na revisão 0.1, foi preservada
+a regra de concluir sem alteração e sem requisição.
+
+**DA-11 · Extensão experimental de Repository Readiness.** O Arquiteto
+estendeu a revogação experimental de EKM-CHG-0010 a este incremento na Device API e
+no iOS até sua conclusão, cancelamento ou nova decisão. A revogação abrange as
+condições derivadas de entrada, inclusive nova qualificação ou extensão de
+contrato de engenharia. Permanecem aplicáveis os contratos vigentes em seus
+respectivos escopos, a análise de implementabilidade, a revisão e a
+homologação pelo Arquiteto. A decisão limita-se a este incremento e preserva
+as avaliações históricas e as normas EKOM.
+
 ## EKM-CHG-0011 — Persistência da aparência dos widgets do Dashboard
 
 **Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.1.
