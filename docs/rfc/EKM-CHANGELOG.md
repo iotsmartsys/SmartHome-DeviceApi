@@ -1,5 +1,22 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0013 — Separação CI/CD da Device API
+
+**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.1 em avaliação arquitetural.
+
+**DA-01 · Exceção experimental aprovada.** O Arquiteto autorizou, exclusivamente
+para esta evolução, a exceção à restrição de escopo de `SHD-ENGINEERING-001@0.1`
+e dispensou Repository Readiness. Autorizou a especificação simplificada e sua
+análise de implementabilidade. O contrato e a qualificação permanecem em seus
+escopos vigentes. As demais regras do EKOM continuam aplicáveis.
+
+O Arquiteto declarou obsoleto e fora de uso o Compose local. A
+[especificação 0.1](../specs/DEVICE-API-CI-CD.md) registra a fonte externa
+identificada, a proposta de remoção condicionada e os dados operacionais
+a confirmar. [Análise de implementabilidade](../reports/DEVICE-API-CI-CD/analysis/2026-12-23T185521Z-0.1-9383f248-674b-47bb-9163-bbde70d951b3-implementability-analysis.md)
+classificou a versão como `Not Ready — Evidence Required` devido à falta de
+evidência sobre o acesso e o isolamento do runner existente.
+
 ## EKM-CHG-0012 — Estilo do Gauge e ordenação dos widgets
 
 **Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.2.
