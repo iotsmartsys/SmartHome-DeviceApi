@@ -7,6 +7,12 @@
 O Arquiteto aprovou as decisões DA-01 a DA-11 do incremento e ordenou a
 consolidação documental de [SHD-DASHBOARD-STYLE-ORDER-001@0.1](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md).
 
+**DA-12 · Limite da ordenação automática.** Em revisão exclusivamente
+documental, o Arquiteto aprovou HTTP 409 `DISPLAY_ORDER_LIMIT_REACHED`
+quando o POST omite `displayOrder` e o maior valor já está no teto de Int32.
+O iOS preserva o rascunho e orienta a reorganização. Os contratos seguem
+em Draft 0.1 e a regra de concluir sem alteração segue sem requisição.
+
 **DA-11 · Extensão experimental de Repository Readiness.** O Arquiteto
 estendeu a revogação experimental de EKM-CHG-0010 a este incremento na Device API e
 no iOS até sua conclusão, cancelamento ou nova decisão. A revogação abrange as

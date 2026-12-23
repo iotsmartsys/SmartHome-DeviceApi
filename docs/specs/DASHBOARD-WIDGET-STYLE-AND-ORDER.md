@@ -8,7 +8,7 @@
 
 **Classe da fonte:** Normativa
 
-**Aprovação normativa:** Pendente. As referências DA-01 a DA-11 identificam as decisões da ordem de consolidação deste incremento.
+**Aprovação normativa:** Pendente. As referências DA-01 a DA-11 identificam as decisões da ordem de consolidação. A DA-12 foi aprovada na ordem de revisão documental.
 
 **Investigação:** [Estilo e ordenação em adc8a67](../reports/DASHBOARD-API-V1/investigation/2026-12-23T031650Z-dashboard-estilo-e-ordenacao.md).
 
@@ -69,11 +69,15 @@ Publicar a API antes do iOS em substituição direta. O Arquiteto aceitou a poss
 {"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/widget-order-conflict/","title":"A lista não corresponde aos widgets do Dashboard","status":409,"code":"WIDGET_ORDER_CONFLICT"}
 ```
 
-## 4. Criação sem ordem explícita (DA-05)
+## 4. Criação sem ordem explícita (DA-05 e DA-12)
 
 **API-C01.** Em `POST /api/v1/dashboards/{dashboardId}/widgets`, quando `displayOrder` estiver ausente, calcular o valor sob a trava de escrita vigente, na transação da inclusão. Usar 0 se o Dashboard estiver vazio ou o maior `DisplayOrder` atual mais 1, até 2147483647. Se o maior já estiver nesse teto, impedir a inclusão automática sem overflow, empate ou renumeração. Preservar a semântica explícita vigente de `displayOrder`, incluindo `null` como 0, inteiros de 0 a 2147483647 e empates. A resposta 201 e o `Location` mantêm o contrato v1 e a representação do widget informa o valor efetivado. O PUT individual preserva suas regras de omissão e de valor explícito.
 
-**Pendência do Arquiteto.** O iOS vigente impedia o POST automático no teto (DC-03.3). Ao transferir a verificação para a API, falta decidir status, tipo e código do erro nessa condição. A recomendação para avaliação é reutilizar `400 INVALID_DISPLAY_ORDER` com `field: "displayOrder"` e diagnóstico de limite, se o tipo vigente puder representar falha de posição automática. A recomendação ainda não integra o contrato HTTP.
+**API-C02.** Se o POST omitir `displayOrder` e o maior valor persistido sob a trava já for 2147483647, retornar HTTP 409 Conflict com `application/problem+json`. Usar o código `DISPLAY_ORDER_LIMIT_REACHED` e o tipo abaixo, omitindo `field`. Aplicar as demais regras de DC-05. A rejeição mantém integralmente o estado persistido, sem criar o widget ou renumerar a coleção. Edição, exclusão, ordenação e criação com posição explícita continuam disponíveis conforme seus contratos.
+
+```json
+{"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/display-order-limit-reached/","title":"Limite da ordenação automática atingido","status":409,"code":"DISPLAY_ORDER_LIMIT_REACHED"}
+```
 
 ## 5. Aceite e homologação manual
 
@@ -86,7 +90,8 @@ Usar uma instalação de homologação com dados sintéticos e dois clientes, me
 | API-H03 · O01–O05 | Ordenar coleção com empates, lacunas, fonte removida e configuração ilegível. Comparar detalhe, `/data` e estado persistido. Repetir a mesma ordem e ordenar Dashboard vazio com `[]`. | Resposta 200 canônica. Só ranks alterados e seus timestamps mudam. Repetição normalizada e coleção vazia preservam timestamps. |
 | API-H04 · O01–O05 | Combinar pai ausente com corpo inválido e depois válido. Enviar array nulo, omissão, elemento inválido, duplicata, ID omitido, inexistente, de outro pai e `[]` sobre coleção não vazia. Exercitar mídia e método inválidos. | Estrutura ou IDs inválidos dão 400 antes da consulta de existência. Pai ausente com pedido válido dá 404. Divergências dão 409 uniforme. Mídia e método seguem DC-05. Rejeições preservam a ordem. |
 | API-H05 · O02–O04 | Enviar duas permutações do mesmo conjunto de clientes distintos, controlando a sequência de efetivação. Depois criar ou excluir um membro antes da validação de outra permutação. Induzir falha de preparação pré-commit e, em outro ensaio, perda da resposta. | Última permutação efetivada vence. Mudança de composição anterior à validação rejeita o lote inteiro. Falha pré-commit preserva o estado anterior. Perda de resposta exige observar o estado persistido. |
-| API-H06 · C01 | Criar com ordem omitida em coleção vazia e em coleção com lacunas. Cruzar o POST com outra escrita serializada pela trava. Exercitar ordem explícita, nula e teto. | Primeiro rank 0, demais máximo mais um na coleção sob a trava. Ordem explícita mantém suas regras. No teto a criação automática não persiste. O aceite do Problem Details depende da decisão pendente. |
+| API-H06 · C01 | Criar com ordem omitida em coleção vazia e em coleção com lacunas. Cruzar o POST com outra escrita serializada pela trava. Exercitar ordem explícita e nula. | Primeiro rank 0, demais máximo mais um na coleção sob a trava. Ordem explícita mantém suas regras. |
+| API-H07 · C02 | Preparar uma coleção com rank máximo 2147483647 e enviar POST com `displayOrder` omitido. Comparar a coleção e os timestamps antes e depois. Exercitar criação explícita, edição, exclusão e ordenação em ensaios sobre a coleção no teto. Efetivar a ordenação e repetir o POST sem posição. | O primeiro POST retorna 409 com a mídia, o tipo e o código de API-C02, sem `field`. Nenhum widget é criado ou renumerado e o estado persistido permanece igual. As demais operações seguem seus contratos. Após a ordenação liberar posições, o POST automático retorna 201 com o novo rank. |
 
 ## 6. Regime experimental (DA-11)
 
