@@ -1,5 +1,21 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0012 — Estilo do Gauge e ordenação dos widgets
+
+**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.1.
+
+O Arquiteto aprovou as decisões DA-01 a DA-11 do incremento e ordenou a
+consolidação documental de [SHD-DASHBOARD-STYLE-ORDER-001@0.1](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md).
+
+**DA-11 · Extensão experimental de Repository Readiness.** O Arquiteto
+estendeu a revogação experimental de EKM-CHG-0010 a este incremento na Device API e
+no iOS até sua conclusão, cancelamento ou nova decisão. A revogação abrange as
+condições derivadas de entrada, inclusive nova qualificação ou extensão de
+contrato de engenharia. Permanecem aplicáveis os contratos vigentes em seus
+respectivos escopos, a análise de implementabilidade, a revisão e a
+homologação pelo Arquiteto. A decisão limita-se a este incremento e preserva
+as avaliações históricas e as normas EKOM.
+
 ## EKM-CHG-0011 — Persistência da aparência dos widgets do Dashboard
 
 **Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.1.
