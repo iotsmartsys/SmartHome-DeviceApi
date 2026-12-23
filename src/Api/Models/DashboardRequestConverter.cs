@@ -11,11 +11,13 @@ public sealed class DashboardRequestConverter : JsonConverter
     public override bool CanConvert(Type objectType) =>
         typeof(DashboardWriteRequest).IsAssignableFrom(objectType) ||
         typeof(DashboardWidgetWriteRequest).IsAssignableFrom(objectType) ||
-        objectType == typeof(DashboardPositionRequest) || objectType == typeof(DashboardWidgetConfig);
+        objectType == typeof(DashboardPositionRequest) || objectType == typeof(DashboardWidgetConfig) ||
+        objectType == typeof(DashboardWidgetAppearance);
 
     public override object? ReadJson(JsonReader reader, Type objectType, object? existingValue, JsonSerializer serializer)
     {
         var prefix = objectType == typeof(DashboardWidgetConfig) ? "config"
+            : objectType == typeof(DashboardWidgetAppearance) ? "config.appearance"
             : objectType == typeof(DashboardPositionRequest) ? "position" : "request";
         if (reader.TokenType == JsonToken.Null && prefix != "request") return null;
         if (reader.TokenType != JsonToken.StartObject) throw Invalid(prefix);
@@ -26,13 +28,20 @@ public sealed class DashboardRequestConverter : JsonConverter
         {
             body = JObject.Load(reader, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         }
-        catch (JsonReaderException) { throw Invalid(prefix); }
+        catch (JsonReaderException exception)
+        {
+            // JObject.Load can detect a nested duplicate before its converter runs.
+            if (exception.Path == "config.appearance" ||
+                exception.Path?.StartsWith("config.appearance.", StringComparison.Ordinal) == true)
+                throw Invalid("config.appearance");
+            throw Invalid(prefix);
+        }
         var contract = (JsonObjectContract)serializer.ContractResolver.ResolveContract(objectType);
         foreach (var member in body.Properties())
         {
             var field = prefix == "request" ? member.Name : prefix + "." + member.Name;
             var property = contract.Properties.FirstOrDefault(property => !property.Ignored && property.Writable && property.PropertyName == member.Name);
-            if (property?.PropertyType is null) throw Invalid(field, prefix);
+            if (property?.PropertyType is null) throw Invalid(prefix == "config.appearance" ? prefix : field, prefix);
             if (member.Value.Type == JTokenType.Null) continue;
             var type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
             var valid = type == typeof(string) ? member.Value.Type == JTokenType.String
@@ -56,7 +65,7 @@ public sealed class DashboardRequestConverter : JsonConverter
     public override void WriteJson(JsonWriter writer, object? value, JsonSerializer serializer) => throw new NotSupportedException();
 
     private static DashboardJsonException Invalid(string field, string? prefix = null) =>
-        new(prefix == "config" || field == "config" ? "INVALID_WIDGET_CONFIG"
+        new(prefix is "config" or "config.appearance" || field is "config" or "config.appearance" ? "INVALID_WIDGET_CONFIG"
             : prefix == "position" || field == "position" ? "INVALID_WIDGET_POSITION" : "INVALID_REQUEST", field);
 }
 

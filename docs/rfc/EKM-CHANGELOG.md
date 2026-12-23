@@ -1,5 +1,45 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0011 — Persistência da aparência dos widgets do Dashboard
+
+**Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.1.
+
+O Arquiteto ordenou a formalização de [SHD-DASHBOARD-APPEARANCE-001@0.1](../specs/DASHBOARD-WIDGET-APPEARANCE.md)
+e aprovou as decisões DA-01 a DA-13 deste incremento. A ordem cobre autoria documental.
+
+**DA-13 · Extensão experimental de Repository Readiness.** O Arquiteto estendeu
+a revogação experimental de EKM-CHG-0010 a este incremento, na Device API e
+no iOS, até seu encerramento, cancelamento ou nova decisão arquitetural. A
+dispensa alcança Repository Readiness e suas condições derivadas de entrada,
+incluindo nova qualificação ou extensão de contrato de engenharia como condição
+da implementação. Permanecem aplicáveis os contratos de engenharia nos seus
+alcances respectivos, as demais regras e etapas EKOM, a análise de
+implementabilidade, a revisão de engenharia e a homologação manual pelo
+Arquiteto. A decisão preserva os registros históricos das avaliações anteriores
+e tem validade experimental, limitada a este incremento.
+
+O Arquiteto ampliou a especificação 0.1 para incluir os limiares inferiores
+de atenção e perigo do Gauge, a ordem estrita entre limiares e a homologação
+manual correspondente, sob o mesmo regime experimental. A análise Ready em `cc506e6` permanece histórica, vinculada ao snapshot
+`629eb39` anterior à ampliação. A versão nominal 0.1 permanece em Draft.
+
+**DA-17 · Ordenação não decrescente dos limiares do Gauge.** O Arquiteto
+aprovou a alternativa C. A igualdade é válida em configurações novas e
+existentes, preservando a edição visual e a recuperação com configuração
+legível. A decisão resolve normativamente o conflito registrado no
+[parecer de implementabilidade](../reports/DASHBOARD-API-APPEARANCE/analysis/2026-12-22T230228Z-0.1-5f186b4a-7a15-498c-bd26-b9aef86949bf-implementability-analysis.md).
+O parecer permanece histórico para o snapshot analisado. A especificação
+permanece em Draft 0.1 e a revisão documental está disponível para avaliação.
+
+
+Em 22/12/2026, o Arquiteto aprovou a versão 0.1 no snapshot `bc94f17` e
+autorizou a implementação integral, com parecer Ready em `099e11c` e contrato
+complementar iOS em `bc0f267`. A DA-13 continua aplicável. A homologação
+manual permanece sob responsabilidade do Arquiteto.
+
+A implementação da Device API e o build canônico foram entregues para revisão.
+A especificação permanece em `In Progress`. [Relatório de implementação](../reports/DASHBOARD-API-APPEARANCE/implementation/2026-12-22T231840Z-0.1-8b786208-9f99-4b5f-8da4-cc91a1696513-implementation.md).
+
 ## EKM-CHG-0010 — Evolução da Dashboard API
 
 **Estado:** Open. **Workflow:** Correções 0.3 submetidas à revisão técnica.

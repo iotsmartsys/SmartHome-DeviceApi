@@ -47,6 +47,7 @@ gates obrigatórios enquanto seu processo não estiver especificado e aprovado.
 | Capability Types por id | `SHD-CAPABILITY-TYPE-ID-001@0.2` + `EKM-GAP-0001` | `src/Api/Controllers/CapabilityTypeController.cs`, modelo HTTP, contrato do Core e repositório/queries correspondentes | Versão 0.2 Done; build aprovado, validação e testes aceitos pelo Arquiteto | Mapped |
 | Dashboard API v1 | [SHD-DASHBOARD-API-V1-001@0.3](../specs/DASHBOARD-API-V1.md) | Dashboard controllers/models, IDashboardService/Resolvers, entidades e queries Dapper | Ready; entrega anterior rejeitada; [reimplementação e build](../reports/DASHBOARD-API-V1/implementation/2026-09-05T233757Z-0.3-c7fc139b-4018-4bea-b6d3-6b35860a446a-reimplementation.md) para Revisão, aceite operacional pendente | In Progress |
 | Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.3](../specs/DASHBOARD-API-EVOLUTION.md), EKM-CHG-0010 | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. DC-01.1 rege a criação sem confirmação. [Homologação](DASHBOARD-0.2-HOMOLOGACAO.md) e [planejamento](DASHBOARD-EVOLUTION-PLANNING.md) | Device API 0.3 implementada sob exceção experimental de EKM-CHG-0010. Revisão e homologação pendentes | Draft 0.3 |
+| Aparência persistida dos widgets | [SHD-DASHBOARD-APPEARANCE-001@0.1](../specs/DASHBOARD-WIDGET-APPEARANCE.md), EKM-CHG-0011 | Aparência compartilhada e limiares do Gauge em `config`, persistidos no `ConfigJson` existente | Device API disponível para revisão. Homologação manual pelo Arquiteto pendente | Approved / In Progress 0.1 |
 | Configuração por arquivo da connection string | [SHD-DOCKER-SECRETS-001@0.1](../specs/DOCKER-SWARM-SECRETS.md) | Bootstrap de `src/Api/Program.cs`, provider KeyPerFile e testes sintéticos específicos | [Builds e validação final](../reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033921Z-0.1-1bf5a80e-5377-4d87-b3ca-894456a1df06-final-validation.md); 23/23 testes aprovados | Approved / Done; integração em main autorizada pelo Arquiteto |
 | Suíte HTTP Dashboard | [SHD-DASHBOARD-API-INTEGRATION-TESTS-001@0.1](../specs/DASHBOARD-API-INTEGRATION-TESTS.md) | [tests/Api.IntegrationTests](../../tests/Api.IntegrationTests/README.md), `Makefile` (run-test/clear-test), run/cleanup e manifesto | [Build aprovado](../reports/DASHBOARD-API-INTEGRATION-TESTS/implementation/2026-09-06T023221Z-0.1-580c8d1e-f5fc-4ff1-b50e-7aef3801c25c-implementation.md); nenhum cenário executado | In Progress |
 | Demais tipos, plataformas e locais monitorados | `EKM-GAP-0001` | controllers, entidades e repositórios correspondentes | Código e build | Inventoried |
@@ -64,6 +65,7 @@ SmartHome-DeviceApi
 │   ├── Estado composto de ar-condicionado (0.2; código/build entregues; validação pendente)
 │   ├── Dashboard API v1 (In Progress; reimplementação para Revisão)
 │   ├── Evolução da Dashboard API (Draft 0.3; manutenção básica e DC-01.1)
+│   ├── Aparência persistida dos widgets (Approved / In Progress 0.1)
 │   ├── Suíte HTTP Dashboard (In Progress; criada/compilada, não executada)
 │   ├── Capability Types por id (Done)
 │   ├── Configuração da Devices API por arquivo (0.1 Done; 23/23 testes aprovados)
@@ -86,6 +88,9 @@ flowchart LR
     ACAPI --> ACCORE[AirConditionerState / CapabilityRepository]
     ACCORE --> ACDB[Capabilities.Value: JSON textual]
     DASHSPEC[SHD-DASHBOARD-API-V1-001 In Progress] -->|contrato| DASHAPI[Dashboard controllers / Models]
+    DASHAPPEARANCE[Aparência e limiares do Gauge 0.1 In Progress] -->|emenda| DASHSPEC
+    DASHAPPEARANCE -->|complementa| DASHEVOL
+    DASHAPPEARANCE -->|config.appearance e limiares| DASHCORE
     DASHEVOL[SHD-DASHBOARD-API-EVOLUTION-001 Draft 0.3] -->|preserva e emenda| DASHSPEC
     DASHTESTSPEC[Suíte HTTP Dashboard 0.1] --> DASHTEST[Api.IntegrationTests: run / cleanup]
     DASHTEST -->|HTTP: manifesto por execução| DASHAPI
