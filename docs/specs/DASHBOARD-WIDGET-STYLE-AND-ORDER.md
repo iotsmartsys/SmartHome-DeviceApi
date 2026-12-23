@@ -2,17 +2,17 @@
 
 **ID:** `SHD-DASHBOARD-STYLE-ORDER-001`
 
-**Versão:** 0.1
+**Versão:** 0.2
 
 **Estado do workflow:** Rascunho [`Draft`]
 
 **Classe da fonte:** Normativa
 
-**Aprovação normativa:** Pendente. As referências DA-01 a DA-11 identificam as decisões da ordem de consolidação. A DA-12 foi aprovada na ordem de revisão documental.
+**Aprovação normativa:** Pendente. As referências DA-01 a DA-11 identificam as decisões da ordem de consolidação. As decisões DA-12 a DA-15 foram aprovadas nas ordens de revisão documental. Esta versão sucede a 0.1 da mesma especificação.
 
 **Investigação:** [Estilo e ordenação em adc8a67](../reports/DASHBOARD-API-V1/investigation/2026-12-23T031650Z-dashboard-estilo-e-ordenacao.md).
 
-**Coordenação:** [IOS-DASHBOARD-STYLE-ORDER-001@0.1](https://github.com/marceloc312/iotsmarthome/blob/docs/ios-dashboard-investigation/docs/specs/IOS-DASHBOARD-STYLE-AND-ORDER.md).
+**Coordenação:** [IOS-DASHBOARD-STYLE-ORDER-001@0.2](https://github.com/marceloc312/iotsmarthome/blob/docs/ios-dashboard-investigation/docs/specs/IOS-DASHBOARD-STYLE-AND-ORDER.md).
 
 ## 1. Autoridade e escopo
 
@@ -69,7 +69,7 @@ Publicar a API antes do iOS em substituição direta. O Arquiteto aceitou a poss
 {"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/widget-order-conflict/","title":"A lista não corresponde aos widgets do Dashboard","status":409,"code":"WIDGET_ORDER_CONFLICT"}
 ```
 
-## 4. Criação sem ordem explícita (DA-05 e DA-12)
+## 4. Criação sem ordem explícita e normalização (DA-05, DA-12 e DA-14)
 
 **API-C01.** Em `POST /api/v1/dashboards/{dashboardId}/widgets`, quando `displayOrder` estiver ausente, calcular o valor sob a trava de escrita vigente, na transação da inclusão. Usar 0 se o Dashboard estiver vazio ou o maior `DisplayOrder` atual mais 1, até 2147483647. Se o maior já estiver nesse teto, impedir a inclusão automática sem overflow, empate ou renumeração. Preservar a semântica explícita vigente de `displayOrder`, incluindo `null` como 0, inteiros de 0 a 2147483647 e empates. A resposta 201 e o `Location` mantêm o contrato v1 e a representação do widget informa o valor efetivado. O PUT individual preserva suas regras de omissão e de valor explícito.
 
@@ -78,6 +78,8 @@ Publicar a API antes do iOS em substituição direta. O Arquiteto aceitou a poss
 ```json
 {"type":"https://docs.iotsmartsys.tech/applications/devices-api/problems/dashboard/display-order-limit-reached/","title":"Limite da ordenação automática atingido","status":409,"code":"DISPLAY_ORDER_LIMIT_REACHED"}
 ```
+
+**API-C03.** Para recuperar o limite, o iOS pode enviar ao PUT de ordem a sequência confirmada completa, mesmo que ela permaneça idêntica e contenha somente um widget. API-O01 a API-O05 continuam a reger o mesmo pedido, sem parâmetro ou representação adicional. A normalização aplica ranks consecutivos e preserva a sequência visual. O conjunto e os ranks efetivos continuam sujeitos à validação sob a trava. As regras de releitura durante a edição e de admissibilidade enquanto houver resultado incerto são governadas pelo contrato iOS complementar (DA-13 e DA-15).
 
 ## 5. Aceite e homologação manual
 
@@ -91,7 +93,10 @@ Usar uma instalação de homologação com dados sintéticos e dois clientes, me
 | API-H04 · O01–O05 | Combinar pai ausente com corpo inválido e depois válido. Enviar array nulo, omissão, elemento inválido, duplicata, ID omitido, inexistente, de outro pai e `[]` sobre coleção não vazia. Exercitar mídia e método inválidos. | Estrutura ou IDs inválidos dão 400 antes da consulta de existência. Pai ausente com pedido válido dá 404. Divergências dão 409 uniforme. Mídia e método seguem DC-05. Rejeições preservam a ordem. |
 | API-H05 · O02–O04 | Enviar duas permutações do mesmo conjunto de clientes distintos, controlando a sequência de efetivação. Depois criar ou excluir um membro antes da validação de outra permutação. Induzir falha de preparação pré-commit e, em outro ensaio, perda da resposta. | Última permutação efetivada vence. Mudança de composição anterior à validação rejeita o lote inteiro. Falha pré-commit preserva o estado anterior. Perda de resposta exige observar o estado persistido. |
 | API-H06 · C01 | Criar com ordem omitida em coleção vazia e em coleção com lacunas. Cruzar o POST com outra escrita serializada pela trava. Exercitar ordem explícita e nula. | Primeiro rank 0, demais máximo mais um na coleção sob a trava. Ordem explícita mantém suas regras. |
-| API-H07 · C02 | Preparar uma coleção com rank máximo 2147483647 e enviar POST com `displayOrder` omitido. Comparar a coleção e os timestamps antes e depois. Exercitar criação explícita, edição, exclusão e ordenação em ensaios sobre a coleção no teto. Efetivar a ordenação e repetir o POST sem posição. | O primeiro POST retorna 409 com a mídia, o tipo e o código de API-C02, sem `field`. Nenhum widget é criado ou renumerado e o estado persistido permanece igual. As demais operações seguem seus contratos. Após a ordenação liberar posições, o POST automático retorna 201 com o novo rank. |
+| API-H07 · C02–C03 | Preparar uma coleção com rank máximo 2147483647 e enviar POST com `displayOrder` omitido. Comparar a coleção e os timestamps antes e depois. Exercitar criação explícita, edição, exclusão e ordenação em ensaios sobre a coleção no teto. Em ensaios com um único widget e com vários widgets, normalizar enviando a sequência confirmada idêntica e repetir explicitamente o POST sem posição. | O primeiro POST retorna 409 com a mídia, o tipo e o código de API-C02, sem `field`. Nenhum widget é criado ou renumerado e o estado persistido permanece igual. As demais operações seguem seus contratos. A normalização preserva a sequência, com rank zero para o único widget. Após liberar posições, o novo POST retorna 201 com o próximo rank. |
+| API-H08 · S02 | Ler um registro de homologação com estilo inválido no JSON armazenado, em detalhe e em `/data`. | O widget segue a representação e o diagnóstico de configuração ilegível vigentes. A leitura preserva o registro. |
+| API-H09 · O01, O02 e O05 | Enviar query na rota de ordem. Exercitar IDs zero, negativos, Int64 máximo e acima do máximo no caminho e no array. Enviar DELETE para `/widgets/order` e para outro ID textual em rota individual. | Query e IDs fora do domínio dão 400. O Int64 máximo é sintaticamente válido e segue a verificação de existência ou composição. DELETE da rota literal dá 405 com `Allow`. Outro ID textual na rota individual dá 400. |
+| API-H10 · O03–O05 | Em ambiente autorizado, induzir falha classificada de persistência e cancelamento antes do commit. Observar também perda de confirmação ou entrega após início do commit. | A falha classificada segue o Problem Details 503 quando houver resposta. Observar fase e rollback segundo a evolução. Em resultado incerto, somente a releitura permite observar o efeito persistido. |
 
 ## 6. Regime experimental (DA-11)
 

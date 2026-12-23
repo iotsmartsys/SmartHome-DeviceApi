@@ -2,16 +2,23 @@
 
 ## EKM-CHG-0012 — Estilo do Gauge e ordenação dos widgets
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.1.
+**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.2.
 
 O Arquiteto aprovou as decisões DA-01 a DA-11 do incremento e ordenou a
-consolidação documental de [SHD-DASHBOARD-STYLE-ORDER-001@0.1](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md).
+consolidação documental de [SHD-DASHBOARD-STYLE-ORDER-001@0.2](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md).
+
+**Revisão 0.2 [`Draft`].** A ordem documental incorpora DA-13 a DA-15
+em resposta aos pareceres `17fa98f` e `e43e4de`. A última sequência
+confirmada passa a reger a edição. A recuperação do teto usa normalização
+confirmada e a incerteza bloqueia novas escritas de ordem no Dashboard
+afetado até releitura bem-sucedida. O contrato HTTP de ordenação e a
+decisão experimental DA-11 permanecem vigentes nos respectivos alcances.
 
 **DA-12 · Limite da ordenação automática.** Em revisão exclusivamente
 documental, o Arquiteto aprovou HTTP 409 `DISPLAY_ORDER_LIMIT_REACHED`
 quando o POST omite `displayOrder` e o maior valor já está no teto de Int32.
-O iOS preserva o rascunho e orienta a reorganização. Os contratos seguem
-em Draft 0.1 e a regra de concluir sem alteração segue sem requisição.
+O iOS preserva o rascunho e orienta a reorganização. Na revisão 0.1, foi preservada
+a regra de concluir sem alteração e sem requisição.
 
 **DA-11 · Extensão experimental de Repository Readiness.** O Arquiteto
 estendeu a revogação experimental de EKM-CHG-0010 a este incremento na Device API e
