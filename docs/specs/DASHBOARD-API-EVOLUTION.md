@@ -2,13 +2,15 @@
 
 **ID:** `SHD-DASHBOARD-API-EVOLUTION-001`
 
-**Classe da fonte:** Normativa (proposta em rascunho)
+**Classe da fonte:** Normativa
 
-**Versão:** 0.3
+**Versão:** 0.4
 
-**Estado do workflow:** Rascunho [`Draft`]
+**Estado do workflow:** Em andamento [`In Progress`]
 
-**Relação normativa:** Substitui a revisão documental 0.2 desta especificação. A DC-01.1 substitui a parte da DC-01 e da DA-12 sobre criação sem confirmação.
+**Aprovação da revisão 0.4:** Aprovada [`Approved`]. O Arquiteto aprovou e ordenou a implementação da preservação da leitura válida dos widgets offline.
+
+**Relação normativa:** A revisão 0.4 sucede a 0.3 e emenda a projeção de widgets offline da v1 §11.2. A revisão 0.3 sucedeu a 0.2. A DC-01.1 substitui a parte da DC-01 e da DA-12 sobre criação sem confirmação.
 Emenda [SHD-DASHBOARD-API-V1-001@0.3](DASHBOARD-API-V1.md) para sinalizar
 configuração ilegível (DASH-005/007), alterar o formato de erros do Dashboard
 (DASH-008, §§8–9) e antecipar a preparação da resposta das três escritas
@@ -37,9 +39,10 @@ Preservar controller/modelo HTTP → Core → repositório Dapper → MySQL.
 [Contrato de engenharia 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) e
 [Repository Readiness](../rfc/REPOSITORY-READINESS.md) delimitam a habilitação
 vigente, que exclui Dashboard. A análise 0.1 (`148a29d`) é histórica.
+A revisão 0.4 pertence à manutenção da projeção API-03 e segue o [regime experimental de EKM-CHG-0010](../rfc/EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api) aplicável às revisões dessa entrega.
 O [parecer Ready da revisão 0.2](../reports/DASHBOARD-API-EVOLUTION/analysis/2026-12-21T210050Z-0.2-0a643464-bedb-4961-a048-69f649f23d89-implementability-analysis.md)
 aplica-se ao snapshot `966c4a6b5ce2eda5fdf38ec113ae014933c5d762`. A revisão
-0.3 requer análise própria. A qualificação do recorte é atuação separada.
+0.3 recebeu [análise própria](../rfc/EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api).
 
 DC-07 prevê homologação estritamente manual pelo Arquiteto. Nenhum artefato
 de teste automatizado integra o recorte. Evidências operacionais permanecem
@@ -85,15 +88,30 @@ height 1. Omitir position conserva todos os membros.
 
 ### Qualidade da leitura
 
-Preservar a precedência da v1 §11.2 em descoberta e projeção.
+Preservar a precedência da v1 §11.2 na descoberta e na projeção.
 `capability_missing`, `error`, `offline`, `no_data`, `invalid_value`,
-`stale` e `ok` são avaliados nessa ordem. Nos cinco primeiros, leitura e
-label/icon são nulos, preservados somente metadados e instantes confiáveis
-conforme a v1. Leitura válida torna-se stale acima de 300 s, retendo valor e
-apresentação. Zero é valor. Instantes UTC com Z. Fuso IANA ausente ou inválido
-quando necessário gera error. Hora local ambígua ou inexistente e instante
-futuro seguem as regras de invalid_value da v1. Falha isolada mantém HTTP 200
-com os demais widgets. Falha global produz 500/503, sem simular lista vazia.
+`stale` e `ok` continuam sendo os estados HTTP existentes.
+
+**API-DC03.1 · Leitura de widget offline (0.4).** Em `/data`, a condição
+`offline` determina o status do widget, enquanto a leitura é resolvida
+pelas regras vigentes de presença, instante, compatibilidade, conversão e
+formatação. Se válida, apresentar `value`, `unit`, `label` e `icon` conforme o
+tipo e a configuração, mesmo acima de 300 segundos. Se ausente ou inválida,
+manter `value`, `label` e `icon` nulos. Em ambos os casos preservar o instante
+original como `lastUpdatedAt` quando normalizável e manter a unidade conhecida
+conforme a v1. Fonte inexistente e falha isolada, inclusive configuração
+ilegível, conservam precedência sobre `offline`. Fonte disponível continua
+sujeita aos estados `no_data`, `invalid_value`, `stale` e `ok`. Zero e false
+são valores válidos quando compatíveis com o tipo da fonte.
+
+A descoberta de capabilities mantém a projeção anterior. A decisão é local a
+`/data` e mantém o formato HTTP, a persistência e os mecanismos de determinação
+e atualização da conectividade. Instantes continuam em UTC com Z. Fuso IANA
+necessário ausente ou inválido gera `error`. Hora local ambígua ou inexistente e
+instante futuro invalidam a leitura. A classificação `stale` para fonte
+disponível continua acima de 300 segundos e preserva valor e apresentação.
+Falha isolada mantém HTTP 200 com os demais widgets. Falha global produz
+500/503 conforme a causa.
 
 ### API-DC04 · Configuração ilegível
 
@@ -299,6 +317,7 @@ verificação de API e aceite integrado. A viabilidade do procedimento de depura
 | AC-API-02 | Verificar as 12 operações, padrão global, ordenação, tipos, vínculos, cascata, pai incorreto e fonte ausente. | MAN-01 |
 | AC-API-03 | Omissão, null, objeto parcial, troca de tipo e no-op preservam ou alteram exatamente o estado previsto; rejeição é atômica. | MAN-02 |
 | AC-API-04 | Sete estados, zero, false, fronteira 300/301 s e fuso; HTTP 200 parcial distinto de falha global. | SOL-01 S7, MAN-03 |
+| AC-API-04A | Os quatro tipos de widget preservam a leitura válida e o instante em offline, inclusive com zero, false ou idade acima de 300 s. Leitura ausente ou inválida fica nula com status offline. Fonte inexistente e configuração ilegível mantêm precedência. | MAN-03A, MAN-03B |
 | AC-API-05 | Distinguir rejeição comprovada, 201 confirmado e criação incerta. Na incerteza, preservar rascunho, avisar do risco de duplicação e permitir novo POST somente por confirmação explícita, sem verificação prévia obrigatória. Repetir só a leitura após falha de atualização de um 201 confirmado. Para PUT/DELETE incertos, reler sem reenvio automático nem inferência de autoria. | SOL-01 S7, MAN-07 |
 | AC-API-10 | Sinal booleano distingue causa comprovada. Troca e restauração respeitam todas as combinações da DC-04, preservando registro em rejeição ou falha pré-commit. | MAN-04 |
 | AC-API-11 | Erros do Dashboard seguem Problem Details com contrato por tipo; respostas 2xx e demais domínios preservados. | MAN-05 |

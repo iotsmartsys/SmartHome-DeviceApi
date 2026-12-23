@@ -149,6 +149,8 @@ avaliação funcional na homologação. R4 e R5 foram postergados. A refatoraç�
 de R5 aguarda a definição do modelo de engenharia compartilhado.
 [Submissão das correções à revisão técnica](../reports/DASHBOARD-API-EVOLUTION/implementation/2026-12-22T021128Z-0.3-f8e33a16-a0fd-4436-9e85-32f2b6a04c65-implementation-corrections.md).
 
+**Revisão 0.4 · Leitura de widgets offline.** O Arquiteto aprovou API-DC03.1 e ordenou a implementação. `/data` preserva leituras válidas com status offline. Código e build canônico entregues. Revisão e homologação pendentes. [Análise Ready](../reports/DASHBOARD-API-EVOLUTION/analysis/2026-12-23T163557Z-0.4-9aa7a474-3322-4163-a111-cb5e128f9285-implementability-analysis.md) e [relatório de implementação](../reports/DASHBOARD-API-EVOLUTION/implementation/2026-12-23T163641Z-0.4-4e842fd9-7608-4ed4-872b-e4ac52e39990-implementation.md).
+
 ## EKM-CHG-0009 — Configuração por arquivo da Devices API
 
 **Estado:** Closed por decisão do Arquiteto em 30/11/2026. **Workflow:** Approved / Done 0.1; promoção para `main` autorizada.
