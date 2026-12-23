@@ -41,47 +41,49 @@ public class DashboardDataResolver(string? sourceTimeZone, ILogger<DashboardData
                 logger.LogInformation("Timestamp normalization failed for {StoredTimestamp:O}; returning status error with null value", source.UpdatedAt);
                 return Empty("error");
             }
-            if (!source.DeviceExists || !source.DeviceActive || !source.Active ||
-                string.Equals(source.DeviceState?.Trim(), "offline", StringComparison.OrdinalIgnoreCase))
+            var deviceStateOffline = string.Equals(source.DeviceState?.Trim(), "offline", StringComparison.OrdinalIgnoreCase);
+            var offline = !source.DeviceExists || !source.DeviceActive || !source.Active || deviceStateOffline;
+            if (offline)
             {
-                logger.LogInformation("Returning offline with null value: device exists={DeviceExists}, device active={DeviceActive}, capability active={CapabilityActive}, device offline={DeviceOffline}",
-                    source.DeviceExists, source.DeviceActive, source.Active,
-                    string.Equals(source.DeviceState?.Trim(), "offline", StringComparison.OrdinalIgnoreCase));
-                return Empty("offline");
+                logger.LogInformation("Source classified offline: device exists={DeviceExists}, device active={DeviceActive}, capability active={CapabilityActive}, device offline={DeviceOffline}",
+                    source.DeviceExists, source.DeviceActive, source.Active, deviceStateOffline);
+                if (widget is null) return Empty("offline");
             }
+
+            DashboardReading WithoutReading(string reason)
+            {
+                var status = offline ? "offline" : reason;
+                logger.LogInformation("Returning status {WidgetStatus} with null value; reading status={ReadingStatus}", status, reason);
+                return Empty(status);
+            }
+
             if (string.IsNullOrWhiteSpace(source.Value) || !source.UpdatedAt.HasValue || source.UpdatedAt == default(DateTime))
-            {
-                logger.LogInformation("Current row has a blank value or no usable stored timestamp; returning no_data");
-                return Empty("no_data");
-            }
+                return WithoutReading("no_data");
             if (timeStatus == "invalid_value")
-            {
-                logger.LogInformation("Stored local timestamp cannot be normalized; returning invalid_value");
-                return Empty("invalid_value");
-            }
+                return WithoutReading("invalid_value");
             if (updated > now)
             {
-                logger.LogInformation("Normalized timestamp {ReadingAt:O} is after query time {QueryTime:O}; returning invalid_value", updated, now);
-                return Empty("invalid_value");
+                logger.LogInformation("Normalized timestamp {ReadingAt:O} is after query time {QueryTime:O}", updated, now);
+                return WithoutReading("invalid_value");
             }
             var visual = source.DataType;
             var type = widget is null ? null : types.SingleOrDefault(t => t.Code == widget.WidgetType);
             if (visual is null || widget is not null && (type is null || !type.Enabled ||
                     !type.CompatibleDataTypes.Contains(visual, StringComparer.Ordinal) || widget.DataMode != "current_value"))
             {
-                logger.LogInformation("Returning invalid_value after compatibility check: widget type {WidgetType}, type found={TypeFound}, type enabled={TypeEnabled}, data mode {DataMode}, capability visual type {VisualType}",
+                logger.LogInformation("Reading failed compatibility check: widget type {WidgetType}, type found={TypeFound}, type enabled={TypeEnabled}, data mode {DataMode}, capability visual type {VisualType}",
                     widget?.WidgetType, type is not null, type?.Enabled, widget?.DataMode, visual);
-                return Empty("invalid_value");
+                return WithoutReading("invalid_value");
             }
             if (!Convert(source, out var value))
             {
-                logger.LogInformation("Stored value failed conversion from {SourceType}; returning invalid_value", source.NormalizedSourceType);
-                return Empty("invalid_value");
+                logger.LogInformation("Stored value failed conversion from {SourceType}", source.NormalizedSourceType);
+                return WithoutReading("invalid_value");
             }
             if (value is double or long or bool)
                 logger.LogDebug("Converted stored scalar {StoredValue} to {Value} ({ValueType})", source.Value, value, value.GetType().Name);
             var age = (now - updated!.Value).TotalSeconds;
-            var status = age > 300 ? "stale" : "ok";
+            var status = offline ? "offline" : age > 300 ? "stale" : "ok";
             var (label, icon) = Present(source, value!, config, unit);
             logger.LogInformation("Returning status {WidgetStatus}; normalized timestamp {ReadingAt:O}, age {ReadingAgeSeconds}s, stale threshold 300s",
                 status, updated, age);
