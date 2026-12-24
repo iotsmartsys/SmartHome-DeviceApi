@@ -2,7 +2,12 @@
 
 ## EKM-CHG-0013 — Separação CI/CD da Device API
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.2, com análise realizada.
+**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.3, com análise realizada.
+
+A DA-13 substitui o mecanismo anterior por `workflow_dispatch`. A
+[especificação 0.3](../specs/DEVICE-API-CI-CD.md) incorpora a confirmação do
+Arquiteto de que o Compose legado não é utilizado. A [reanálise](../reports/DEVICE-API-CI-CD/analysis/2026-12-24T022353Z-0.3-1e6fe05d-63f6-42f9-b21e-6d3c68434738-implementability-analysis.md)
+registra a conferência das referências e a dependência do aceite do CD.
 
 **DA-01 · Exceção experimental aprovada.** O Arquiteto autorizou, exclusivamente
 para esta evolução, a exceção à restrição de escopo de `SHD-ENGINEERING-001@0.1`
@@ -20,7 +25,7 @@ autorizações operacionais continuam aplicáveis.
 As decisões da ordem de consolidação (ADR-0013 no Infra-IoT) atribuem à
 Device API a publicação da imagem e a solicitação autenticada de deploy por
 digest, e reservam a execução do CD ao Infra-IoT. A DA-12 reserva o runner ao repositório
-privado do Infra-IoT. A [revisão 0.2](../specs/DEVICE-API-CI-CD.md) redefine
+privado do Infra-IoT. A revisão histórica 0.2 redefine
 a integração e [A análise](../reports/DEVICE-API-CI-CD/analysis/2026-12-24T021453Z-0.2-853f4e67-8f74-49a9-b7e1-a04460b2ade5-implementability-analysis.md) registra as evidências pendentes para
 a transição e a remoção do Compose.
 
