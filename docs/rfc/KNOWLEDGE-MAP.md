@@ -54,6 +54,7 @@ gates obrigatórios enquanto seu processo não estiver especificado e aprovado.
 | Demais tipos, plataformas e locais monitorados | `EKM-GAP-0001` | controllers, entidades e repositórios correspondentes | Código e build | Inventoried |
 | OAuth | `EKM-GAP-0001` | `src/Api/Controllers/OAuth/OAuthController.cs`, entidades e repositórios OAuth | Código e build | Inventoried |
 | Persistência | `EKM-GAP-0002` | `src/Data.Repositories`, `database/` | Queries Dapper e scripts parciais | Inventoried |
+| Integração ao CD centralizado | [SHD-DEVICE-API-CI-CD-001@0.2](../specs/DEVICE-API-CI-CD.md) | Publicação no GHCR e dispatch autenticado para o Infra-IoT | Análise 0.2 com evidência pendente | Draft |
 | Build, validação, imagem e operação | `AGENTS.md` + `docs/specs/SYSTEM-DOSSIER.md` + especificação aplicável | `src/Api/Api.csproj`, `src/Api/Dockerfile`, `.github/workflows/docker-api.yml`, `build.sh`, `docker-compose.swarm.yaml` | Build canônico da API e validações declaradas por especificação; `tests/Api.Tests` é ignorado globalmente | Mapped |
 
 ## 3. Árvore de conhecimento

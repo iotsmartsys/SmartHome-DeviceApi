@@ -2,7 +2,7 @@
 
 ## EKM-CHG-0013 — Separação CI/CD da Device API
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.1 em avaliação arquitetural.
+**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.2, com análise realizada.
 
 **DA-01 · Exceção experimental aprovada.** O Arquiteto autorizou, exclusivamente
 para esta evolução, a exceção à restrição de escopo de `SHD-ENGINEERING-001@0.1`
@@ -19,12 +19,13 @@ autorizações operacionais continuam aplicáveis.
 
 As decisões da ordem de consolidação (ADR-0013 no Infra-IoT) atribuem à
 Device API a publicação da imagem e a solicitação autenticada de deploy por
-digest, e reservam a execução do CD ao Infra-IoT. A especificação 0.1 e sua
-análise abaixo registram o desenho anterior. A revisão normativa depende
-do fechamento do rascunho conjunto.
+digest, e reservam a execução do CD ao Infra-IoT. A DA-12 reserva o runner ao repositório
+privado do Infra-IoT. A [revisão 0.2](../specs/DEVICE-API-CI-CD.md) redefine
+a integração e [A análise](../reports/DEVICE-API-CI-CD/analysis/2026-12-24T021453Z-0.2-853f4e67-8f74-49a9-b7e1-a04460b2ade5-implementability-analysis.md) registra as evidências pendentes para
+a transição e a remoção do Compose.
 
 O Arquiteto declarou obsoleto e fora de uso o Compose local. A
-[especificação 0.1](../specs/DEVICE-API-CI-CD.md) registra a fonte externa
+especificação histórica 0.1 registra a fonte externa
 identificada, a proposta de remoção condicionada e os dados operacionais
 a confirmar. [Análise de implementabilidade](../reports/DEVICE-API-CI-CD/analysis/2026-12-23T185521Z-0.1-9383f248-674b-47bb-9163-bbde70d951b3-implementability-analysis.md)
 classificou a versão como `Not Ready — Evidence Required` devido à falta de
