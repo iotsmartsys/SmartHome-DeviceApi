@@ -2,7 +2,12 @@
 
 ## EKM-CHG-0013 — Separação CI/CD da Device API
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.5, com análise realizada.
+**Estado:** Aberta [`Open`]. **Workflow:** Em andamento [`In Progress`] 0.6.
+
+**Consolidação 0.6.** O Arquiteto encerrou o webhook do Portainer como via
+automatizada e manteve `CENTRAL_CD_ENABLED` como controle do dispatch exclusivo
+ao Infra-IoT. O job emissor usa `production`. A integração à `main` e a
+homologação operacional permanecem pendentes.
 
 A DA-15 aceita o risco residual das refs do destino. A análise 0.5 conclui Ready.
 

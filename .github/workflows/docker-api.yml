@@ -22,6 +22,8 @@ jobs:
     permissions:
       contents: read
       packages: write  # required for GHCR
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -65,8 +67,20 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Request deployment from Infra-IoT
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CENTRAL_CD_ENABLED == 'true'
+  deploy:
+    name: Request deployment from Infra-IoT
+    needs: docker
+    if: >-
+      needs.docker.result == 'success' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'iotsmartsys/SmartHome-DeviceApi' &&
+      vars.CENTRAL_CD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions: {}
+    steps:
+      - name: Create Device API deployment token
         id: deploy-token
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
@@ -76,10 +90,9 @@ jobs:
           repositories: Infra-IoT
 
       - name: Dispatch deployment request to Infra-IoT
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CENTRAL_CD_ENABLED == 'true'
         env:
           GH_TOKEN: ${{ steps.deploy-token.outputs.token }}
-          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE_DIGEST: ${{ needs.docker.outputs.digest }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
@@ -119,18 +132,3 @@ jobs:
               f"commit={os.environ.get('GITHUB_SHA', 'unknown')} digest={digest}"
           )
           PY
-
-      - name: Request deployment from Portainer (transition fallback)
-        if: github.event_name != 'pull_request' && vars.CENTRAL_CD_ENABLED != 'true'
-        env:
-          PORTAINER_URL: ${{ vars.PORTAINER_URL }}
-          PORTAINER_WEBHOOK_SECRET_KEY: ${{ secrets.PORTAINER_WEBHOOK_SECRET_KEY }}
-        run: |
-          if [ -z "${PORTAINER_URL}" ] || [ -z "${PORTAINER_WEBHOOK_SECRET_KEY}" ]; then
-            echo "Portainer fallback configuration is missing" >&2
-            exit 1
-          fi
-          WEBHOOK_URL="${PORTAINER_URL%/}/${PORTAINER_WEBHOOK_SECRET_KEY}"
-          curl --fail --silent --show-error --max-time 30 --request POST "${WEBHOOK_URL}" \
-            && echo "Webhook triggered successfully" \
-            || echo "WARNING: Portainer webhook call failed (non-blocking)"

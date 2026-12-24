@@ -121,7 +121,7 @@ autoridade do schema e das views está registrada em `EKM-GAP-0002`.
 |---|---|---|
 | MySQL | bootstrap, repositórios e connection string de runtime | Mapped parcialmente |
 | GitHub Actions e GHCR | workflow de build e publicação de imagem | Mapped |
-| Portainer | webhook posterior à publicação | Mapped parcialmente |
+| Infra-IoT | dispatch autenticado por digest após publicação no GHCR | Homologação pendente |
 | Docker Swarm e Traefik | compose de deploy e labels de roteamento | Mapped parcialmente |
 | Configuração por arquivo da Devices API | [SHD-DOCKER-SECRETS-001@0.1](DOCKER-SWARM-SECRETS.md), bootstrap local da API e provider KeyPerFile | Approved / Done 0.1; build e 23 testes direcionados aprovados; promoção para main autorizada; Repository Readiness estendida somente para este recorte |
 | Azure Container Registry | script local de build e deploy | Legado ou uso atual não confirmado |
@@ -222,8 +222,8 @@ normativas nem transforma o estado atual do código em intenção confirmada.
 
 ## CD centralizado
 
-A especificação `SHD-DEVICE-API-CI-CD-001@0.5` está aprovada e em
-implementação. O workflow publica imagens no GHCR e mantém o webhook do
-Portainer até a homologação coordenada. A variável `CENTRAL_CD_ENABLED`
-controla a transição para `workflow_dispatch` no Infra-IoT. Credenciais,
-runner e implantação Swarm ainda não foram provisionados.
+A [especificação 0.6](DEVICE-API-CI-CD.md) está aprovada e em implementação.
+O workflow publica imagens no GHCR. Somente um push à `main` com
+`CENTRAL_CD_ENABLED` habilitado pode solicitar deployment ao Infra-IoT.
+O job emissor usa o Environment `production`, restrito à `main`. O dispatch
+e a implantação no Swarm aguardam homologação.
