@@ -1,12 +1,12 @@
 # Integração da Device API ao CD centralizado
 
-**ID e versão:** `SHD-DEVICE-API-CI-CD-001@0.4`
+**ID e versão:** `SHD-DEVICE-API-CI-CD-001@0.5`
 
 **Estado:** Rascunho [`Draft`].
 
 **Relação normativa:** Substitui [`Supersedes`] o rascunho 0.2. Preserva o
 [contrato de configuração por arquivo](DOCKER-SWARM-SECRETS.md).
-`IOTSM-CD-CENTRALIZADO-001@0.3` no Infra-IoT governa o CD e o
+`IOTSM-CD-CENTRALIZADO-001@0.4` no Infra-IoT governa o CD e o
 manifesto oficial permanece em `enviroments/prod/apps/stack.devices.yml`
 naquele repositório. A [exceção EKOM](../rfc/EKM-CHANGELOG.md#ekm-chg-0013--separação-cicd-da-device-api)
 vigora nesta evolução. A DA-12 reserva o runner ao Infra-IoT.
