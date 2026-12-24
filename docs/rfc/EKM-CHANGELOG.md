@@ -10,6 +10,19 @@ e dispensou Repository Readiness. Autorizou a especificação simplificada e sua
 análise de implementabilidade. O contrato e a qualificação permanecem em seus
 escopos vigentes. As demais regras do EKOM continuam aplicáveis.
 
+**Ordem complementar · CD centralizado.** O Arquiteto estendeu expressamente
+a dispensa de Repository Readiness e a autorização para atuar além das
+restrições de escopo dos contratos a Infra-IoT e SmartHome-DeviceApi,
+exclusivamente nesta evolução. Os contratos e os registros de Repository
+Readiness permanecem preservados. Especificação, análise, revisão e
+autorizações operacionais continuam aplicáveis.
+
+As decisões da ordem de consolidação (ADR-0013 no Infra-IoT) atribuem à
+Device API a publicação da imagem e a solicitação autenticada de deploy por
+digest, e reservam a execução do CD ao Infra-IoT. A especificação 0.1 e sua
+análise abaixo registram o desenho anterior. A revisão normativa depende
+do fechamento do rascunho conjunto.
+
 O Arquiteto declarou obsoleto e fora de uso o Compose local. A
 [especificação 0.1](../specs/DEVICE-API-CI-CD.md) registra a fonte externa
 identificada, a proposta de remoção condicionada e os dados operacionais
