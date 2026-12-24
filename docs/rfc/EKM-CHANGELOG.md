@@ -2,7 +2,9 @@
 
 ## EKM-CHG-0013 — Separação CI/CD da Device API
 
-**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.3, com análise realizada.
+**Estado:** Aberta [`Open`]. **Workflow:** Rascunho [`Draft`] 0.4, com análise realizada.
+
+A DA-14 removeu os gatilhos dispatch de publicação no destino e aceitou os riscos de disponibilidade e retenção enumerados. A reanálise mantém pendência de ref confiável.
 
 A DA-13 substitui o mecanismo anterior por `workflow_dispatch`. A
 [especificação 0.3](../specs/DEVICE-API-CI-CD.md) incorpora a confirmação do
