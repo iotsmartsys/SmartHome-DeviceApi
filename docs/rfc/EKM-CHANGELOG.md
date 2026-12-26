@@ -1,5 +1,62 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0013 — Separação CI/CD da Device API
+
+**Estado:** Aberta [`Open`]. **Workflow:** Em andamento [`In Progress`] 0.7.
+
+### Comparação do flag de CD na revisão 0.7
+
+O Arquiteto aprovou a semântica nativa do GitHub Actions para
+`CENTRAL_CD_ENABLED`. Variações de capitalização de `true` habilitam o
+dispatch quando as demais condições são satisfeitas. A ausência, o valor
+vazio e valores sem correspondência mantêm o dispatch desabilitado.
+A decisão usa diretamente a comparação da plataforma e evita duplicar
+a regra de habilitação. Seu alcance é o emissor da Device API.
+
+O achado R1 do parecer de `768e983` foi resolvido por adequação da
+[especificação](../specs/DEVICE-API-CI-CD.md), com preservação do workflow
+e do relatório original. R2 e R3 permanecem para a homologação operacional,
+que inclui a integração à `main`. [Disposição dos achados](../reports/DEVICE-API-CI-CD/review/2026-12-26T000458Z-0.7-06cc1dc4-01e4-487a-afcf-b77a680b32c2-review-disposition.md).
+
+**Consolidação 0.6.** O Arquiteto encerrou o webhook do Portainer como via
+automatizada e manteve `CENTRAL_CD_ENABLED` como controle do dispatch exclusivo
+ao Infra-IoT. O job emissor usa `production`. A integração à `main` e a
+homologação operacional permanecem pendentes.
+
+A DA-15 aceita o risco residual das refs do destino. A análise 0.5 conclui Ready.
+
+A DA-13 substitui o mecanismo anterior por `workflow_dispatch`. A
+[especificação 0.3](../specs/DEVICE-API-CI-CD.md) incorpora a confirmação do
+Arquiteto de que o Compose legado não é utilizado. A [reanálise](../reports/DEVICE-API-CI-CD/analysis/2026-12-24T022353Z-0.3-1e6fe05d-63f6-42f9-b21e-6d3c68434738-implementability-analysis.md)
+registra a conferência das referências e a dependência do aceite do CD.
+
+**DA-01 · Exceção experimental aprovada.** O Arquiteto autorizou, exclusivamente
+para esta evolução, a exceção à restrição de escopo de `SHD-ENGINEERING-001@0.1`
+e dispensou Repository Readiness. Autorizou a especificação simplificada e sua
+análise de implementabilidade. O contrato e a qualificação permanecem em seus
+escopos vigentes. As demais regras do EKOM continuam aplicáveis.
+
+**Ordem complementar · CD centralizado.** O Arquiteto estendeu expressamente
+a dispensa de Repository Readiness e a autorização para atuar além das
+restrições de escopo dos contratos a Infra-IoT e SmartHome-DeviceApi,
+exclusivamente nesta evolução. Os contratos e os registros de Repository
+Readiness permanecem preservados. Especificação, análise, revisão e
+autorizações operacionais continuam aplicáveis.
+
+As decisões da ordem de consolidação (ADR-0013 no Infra-IoT) atribuem à
+Device API a publicação da imagem e a solicitação autenticada de deploy por
+digest, e reservam a execução do CD ao Infra-IoT. A DA-12 reserva o runner ao repositório
+privado do Infra-IoT. A revisão histórica 0.2 redefine
+a integração e [A análise](../reports/DEVICE-API-CI-CD/analysis/2026-12-24T021453Z-0.2-853f4e67-8f74-49a9-b7e1-a04460b2ade5-implementability-analysis.md) registra as evidências pendentes para
+a transição e a remoção do Compose.
+
+O Arquiteto declarou obsoleto e fora de uso o Compose local. A
+especificação histórica 0.1 registra a fonte externa
+identificada, a proposta de remoção condicionada e os dados operacionais
+a confirmar. [Análise de implementabilidade](../reports/DEVICE-API-CI-CD/analysis/2026-12-23T185521Z-0.1-9383f248-674b-47bb-9163-bbde70d951b3-implementability-analysis.md)
+classificou a versão como `Not Ready — Evidence Required` devido à falta de
+evidência sobre o acesso e o isolamento do runner existente.
+
 ## EKM-CHG-0012 — Estilo do Gauge e ordenação dos widgets
 
 **Estado:** Aberta [`Open`]. **Workflow:** Aprovada [`Approved`], em andamento [`In Progress`] 0.2.

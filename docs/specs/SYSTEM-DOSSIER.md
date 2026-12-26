@@ -23,7 +23,7 @@ plataformas, locais monitorados e endpoints OAuth.
 | Persistência selecionada no bootstrap | MySQL por `MySqlConnector` e Dapper | Fato | `src/Api/Program.cs`, `src/Data.Repositories/DI/MySqlDependencyInjection.cs` |
 | API | Controllers e rotas HTTP, predominantemente sob `/api/v1` | Fato | `src/Api/Controllers/`, `src/Api/Program.cs` |
 | Execução em container | Imagem Linux baseada nos runtimes oficiais .NET 9 | Fato | `src/Api/Dockerfile` |
-| Orquestração observada | Docker Swarm com Traefik e Portainer no fluxo de publicação | Fato | `docker-compose.swarm.yaml`, `.github/workflows/docker-api.yml` |
+| Orquestração observada | Docker Swarm com Traefik; publicação e solicitação de CD pelo workflow de CI | Fato | `.github/workflows/docker-api.yml`; manifesto oficial versionado no Infra-IoT |
 | Referência de produção | `main` | Decisão confirmada | Arquiteto, 24/07/2026 |
 
 Plataformas de cliente, versões mínimas suportadas e política de
@@ -121,7 +121,7 @@ autoridade do schema e das views está registrada em `EKM-GAP-0002`.
 |---|---|---|
 | MySQL | bootstrap, repositórios e connection string de runtime | Mapped parcialmente |
 | GitHub Actions e GHCR | workflow de build e publicação de imagem | Mapped |
-| Portainer | webhook posterior à publicação | Mapped parcialmente |
+| Infra-IoT | dispatch autenticado por digest após publicação no GHCR | Homologação pendente |
 | Docker Swarm e Traefik | compose de deploy e labels de roteamento | Mapped parcialmente |
 | Configuração por arquivo da Devices API | [SHD-DOCKER-SECRETS-001@0.1](DOCKER-SWARM-SECRETS.md), bootstrap local da API e provider KeyPerFile | Approved / Done 0.1; build e 23 testes direcionados aprovados; promoção para main autorizada; Repository Readiness estendida somente para este recorte |
 | Azure Container Registry | script local de build e deploy | Legado ou uso atual não confirmado |
@@ -219,3 +219,11 @@ normativas nem transforma o estado atual do código em intenção confirmada.
 ## Preparação da qualificação de engenharia
 
 [Contrato 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) aprovado para capabilities e dependências do ar; [qualificação](../rfc/REPOSITORY-READINESS.md) Ready no recorte após decisão humana de 23/09/2026. Nenhum domínio externo ao alcance foi habilitado. AGENTS.md reconciliado para adoção EKOM 5.0 delimitada, preservando o histórico 4.x.
+
+## CD centralizado
+
+A [especificação 0.7](DEVICE-API-CI-CD.md) está aprovada e em implementação.
+O workflow publica imagens no GHCR. Somente um push à `main` com
+`CENTRAL_CD_ENABLED` habilitado pode solicitar deployment ao Infra-IoT.
+O job emissor usa o Environment `production`, restrito à `main`. O dispatch
+e a implantação no Swarm aguardam homologação.

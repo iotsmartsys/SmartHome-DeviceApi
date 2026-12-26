@@ -151,4 +151,10 @@ AppDomain.CurrentDomain.ProcessExit += (sender, eventArgs) =>
     cts.Cancel();
 };
 
+app.Lifetime.ApplicationStarted.Register(() =>
+    app.Logger.LogInformation(
+        "Device API iniciada no ambiente {EnvironmentName} com runtime .NET {RuntimeVersion}.",
+        environmentName,
+        Environment.Version));
+
 await app.RunAsync(cts.Token);
