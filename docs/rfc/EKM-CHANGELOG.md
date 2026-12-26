@@ -2,7 +2,21 @@
 
 ## EKM-CHG-0013 — Separação CI/CD da Device API
 
-**Estado:** Aberta [`Open`]. **Workflow:** Em andamento [`In Progress`] 0.6.
+**Estado:** Aberta [`Open`]. **Workflow:** Em andamento [`In Progress`] 0.7.
+
+### Comparação do flag de CD na revisão 0.7
+
+O Arquiteto aprovou a semântica nativa do GitHub Actions para
+`CENTRAL_CD_ENABLED`. Variações de capitalização de `true` habilitam o
+dispatch quando as demais condições são satisfeitas. A ausência, o valor
+vazio e valores sem correspondência mantêm o dispatch desabilitado.
+A decisão usa diretamente a comparação da plataforma e evita duplicar
+a regra de habilitação. Seu alcance é o emissor da Device API.
+
+O achado R1 do parecer de `768e983` foi resolvido por adequação da
+[especificação](../specs/DEVICE-API-CI-CD.md), com preservação do workflow
+e do relatório original. R2 e R3 permanecem para a homologação operacional,
+que inclui a integração à `main`. [Disposição dos achados](../reports/DEVICE-API-CI-CD/review/2026-12-26T000458Z-0.7-06cc1dc4-01e4-487a-afcf-b77a680b32c2-review-disposition.md).
 
 **Consolidação 0.6.** O Arquiteto encerrou o webhook do Portainer como via
 automatizada e manteve `CENTRAL_CD_ENABLED` como controle do dispatch exclusivo

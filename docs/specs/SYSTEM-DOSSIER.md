@@ -222,7 +222,7 @@ normativas nem transforma o estado atual do código em intenção confirmada.
 
 ## CD centralizado
 
-A [especificação 0.6](DEVICE-API-CI-CD.md) está aprovada e em implementação.
+A [especificação 0.7](DEVICE-API-CI-CD.md) está aprovada e em implementação.
 O workflow publica imagens no GHCR. Somente um push à `main` com
 `CENTRAL_CD_ENABLED` habilitado pode solicitar deployment ao Infra-IoT.
 O job emissor usa o Environment `production`, restrito à `main`. O dispatch
