@@ -2,16 +2,21 @@
 
 ## EKM-CHG-0015 — Consulta de Device Settings
 
-[SHD-DEVICE-SETTINGS-QUERY-001@0.1](../specs/DEVICE-SETTINGS-QUERY.md)
-consolida a seleção de padrões por Scope, a precedência integral da
+A primeira revisão de SHD-DEVICE-SETTINGS-QUERY-001 consolida a seleção de padrões por Scope, a precedência integral da
 personalização e a projeção explícita no GET dedicado. A view permanece
 em uso na consulta geral. A atualização de índice foi informada pelo
 Arquiteto e está registrada na
 [análise de impacto](../reports/DEVICE-SETTINGS-QUERY/investigation/2026-12-27-impacto-com-decisoes-complementares.md).
 
-A [análise de implementabilidade](../reports/DEVICE-SETTINGS-QUERY/analysis/2026-12-27T025808Z-0.1-d5ed05ac-a28f-4234-9c35-8237e3c831ce-implementability-analysis.md)
-classificou a revisão 0.1 como Ready. A implementação aguarda ordem
-explícita para essa revisão.
+O [parecer da revisão 0.1](../reports/DEVICE-SETTINGS-QUERY/analysis/2026-12-27T025808Z-0.1-d5ed05ac-a28f-4234-9c35-8237e3c831ce-implementability-analysis.md)
+registrou Ready. Após o Challenge, o Arquiteto identificou um cenário
+incompatível com `DeviceSettings.Value NOT NULL`.
+
+A [revisão 0.2](../specs/DEVICE-SETTINGS-QUERY.md) corrige o AC-03 e
+explicita a diferença entre o parâmetro HTTP e a chave persistida de
+prefixos. A [reavaliação](../reports/DEVICE-SETTINGS-QUERY/analysis/2026-12-27T030813Z-0.2-3bdc75f5-aff0-4554-bda5-3998470a0168-implementability-analysis.md)
+classificou a 0.2 como Ready. A implementação aguarda ordem explícita
+para essa revisão.
 
 ## EKM-CHG-0014 — Adoção da EKOM 6.0
 

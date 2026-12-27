@@ -1,11 +1,12 @@
 # Consulta de configurações do dispositivo
 
-**ID e versão:** `SHD-DEVICE-SETTINGS-QUERY-001@0.1`
+**ID e versão:** `SHD-DEVICE-SETTINGS-QUERY-001@0.2`
 
 **Estado:** Rascunho [`Draft`].
 
-**Relação normativa:** Nova [`New`]. O documento estabelece o contrato do
-GET dedicado. Preserva a leitura geral de dispositivos e o
+**Relação normativa:** Corrige [`Corrects`] a revisão 0.1, alinhando o
+AC-03 à nulabilidade física e esclarecendo o binding vigente no DSQ-04.
+O documento estabelece o contrato do GET dedicado. Preserva a leitura geral de dispositivos e o
 [contrato de reset](DEVICE-SETTINGS-RESET.md).
 
 ## Objetivo e alcance
@@ -57,7 +58,9 @@ contrato da Device API aplica o filtro somente aos padrões.
   hierárquica e as conversões de valores na resposta estruturada. Manter
   o binding existente de `prefix_auto_format_properties_json` e o
   fallback para a chave persistida `prefix_auto_format_properies_json`
-  e para os defaults do formatador. Um valor nulo dessa chave persistida
+  e para os defaults do formatador. Se a query contiver somente a grafia
+  `prefix_auto_format_properies_json`, o parâmetro de prefixos é tratado
+  como ausente e aplica-se esse mesmo fallback. Um valor nulo dessa chave persistida
   não fornece prefixos. A mudança de precedência do DSQ-03 é intencional.
 - **DSQ-05 — Projeção explícita.** `fields` preenchido contém uma lista
   separada por vírgulas com campos da lista explícita `name`,
@@ -94,9 +97,9 @@ contrato da Device API aplica o filtro somente aos padrões.
 |---|---|---|---|
 | AC-01 | DSQ-01 | Consultar um ID inexistente com padrões disponíveis e um ID existente sem resultado efetivo. Ambos retornam 404 com a mensagem vigente. Consultar um ID existente com resultado retorna 200. | HTTP com dados controlados |
 | AC-02 | DSQ-02, DSQ-03 | Consultar com `scopes` omitido, vazio, `devices`, `app`, `devices,app` e outro conjunto existente. Verificar, nos dois formatos, os padrões correspondentes ao seletor e todas as personalizações do dispositivo. | HTTP e dados MySQL controlados |
-| AC-03 | DSQ-03 | Consultar personalização sem padrão e personalização com padrão homônimo e valores distintos. A primeira está presente. A segunda substitui integralmente o padrão, inclusive quando valor ou descrição personalizada é nula. A lista mantém a ordenação por nome. | HTTP com projeção explícita e dados MySQL controlados |
+| AC-03 | DSQ-03, DSQ-04, DSQ-05 | Consultar personalização sem padrão e personalização com `Value` não nulo e `Description` nula diante de padrão homônimo com descrição preenchida. A primeira está presente e a segunda prevalece integralmente. Com projeção explícita de `description`, retorna `null`, sem fallback. Consultar também um padrão selecionado sem personalização e com `Value` nulo. A resposta key/value padrão omite `value`; a explícita com `fields=value` inclui `value: null`; a estruturada conserva a entrada nula na forma plana ou hierárquica aplicável. A lista mantém a ordenação por nome. | HTTP nos formatos aplicáveis e dados MySQL controlados |
 | AC-04 | DSQ-04 | Comparar GET sem `fields` e com `fields=`, usando `yes` e `true`. Verificar as propriedades padrão, omissão de nulos e ausência de `type`, consideradas as mudanças de composição aprovadas. | Comparação HTTP |
-| AC-05 | DSQ-04 | Consultar no formato estruturado com e sem prefixos explícitos e com o registro de prefixos ausente ou nulo. Conferir a forma hierárquica, valores planos, conversões e defaults aplicáveis, preservando a precedência do DSQ-03. | Comparação HTTP |
+| AC-05 | DSQ-04 | Consultar no formato estruturado com e sem prefixos explícitos e com o registro de prefixos ausente ou nulo. Conferir a forma hierárquica, valores planos, conversões e defaults aplicáveis. Usar também apenas a grafia da chave persistida como query e verificar equivalência à ausência do parâmetro reconhecido. Preservar a precedência do DSQ-03. | Comparação HTTP |
 | AC-06 | DSQ-05 | Solicitar subconjuntos de campos com `yes` e `true`, incluindo `fields=type`. Conferir que campos solicitados nulos aparecem como JSON `null`, que os demais ficam ausentes e que `type` corresponde à origem do registro. | HTTP e inspeção da configuração de serialização |
 | AC-07 | DSQ-06 | Enviar campos desconhecidos misturados com válidos e projeção preenchida em formato estruturado. Conferir 400 e a identificação dos campos desconhecidos quando aplicável. Verificar que projeção omitida ou vazia funciona nos dois formatos. | HTTP |
 | AC-08 | DSQ-07 | Inspecionar a consulta do GET, parâmetros, seleção de colunas e propagação do cancelamento. Conferir que dados do consumidor não são usados como identificadores SQL. | Inspeção do delta e build canônico |
