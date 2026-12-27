@@ -18,8 +18,8 @@ public class DeviceSettingsController : ControllerBase
     {
         var keyValue = query?.use_key_value is "true" or "yes";
         var projection = new DeviceSettingsProjection(query?.fields);
-        foreach (var unknown in projection.UnknownFields)
-            ModelState.AddModelError("fields", $"Unknown field: '{unknown}'.");
+        if (projection.UnknownFields.Count > 0)
+            ModelState.AddModelError("fields", $"Unknown fields: {string.Join(", ", projection.UnknownFields)}.");
         if (projection.IsExplicit && !keyValue)
             ModelState.AddModelError("fields", "Field projection requires key/value format.");
         if (!ModelState.IsValid)
