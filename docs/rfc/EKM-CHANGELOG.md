@@ -1,5 +1,18 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0015 — Consulta de Device Settings
+
+[SHD-DEVICE-SETTINGS-QUERY-001@0.1](../specs/DEVICE-SETTINGS-QUERY.md)
+consolida a seleção de padrões por Scope, a precedência integral da
+personalização e a projeção explícita no GET dedicado. A view permanece
+em uso na consulta geral. A atualização de índice foi informada pelo
+Arquiteto e está registrada na
+[análise de impacto](../reports/DEVICE-SETTINGS-QUERY/investigation/2026-12-27-impacto-com-decisoes-complementares.md).
+
+A [análise de implementabilidade](../reports/DEVICE-SETTINGS-QUERY/analysis/2026-12-27T025808Z-0.1-d5ed05ac-a28f-4234-9c35-8237e3c831ce-implementability-analysis.md)
+classificou a revisão 0.1 como Ready. A implementação aguarda ordem
+explícita para essa revisão.
+
 ## EKM-CHG-0014 — Adoção da EKOM 6.0
 
 Por ordem do Arquiteto, a SmartHome-DeviceApi adota a EKOM 6.0 na
