@@ -15,8 +15,11 @@ incompatível com `DeviceSettings.Value NOT NULL`.
 A [revisão 0.2](../specs/DEVICE-SETTINGS-QUERY.md) corrige o AC-03 e
 explicita a diferença entre o parâmetro HTTP e a chave persistida de
 prefixos. A [reavaliação](../reports/DEVICE-SETTINGS-QUERY/analysis/2026-12-27T030813Z-0.2-3bdc75f5-aff0-4554-bda5-3998470a0168-implementability-analysis.md)
-classificou a 0.2 como Ready. A implementação aguarda ordem explícita
-para essa revisão.
+classificou a 0.2 como Ready. O Arquiteto aceitou o parecer, aprovou a
+revisão no commit `7c2aded27eba0bc7e772b1b9398e5a7188ad548a` e autorizou
+a implementação, registrada como Em andamento [`In Progress`]. O
+[relatório de implementação](../reports/DEVICE-SETTINGS-QUERY/implementation/2026-12-27T031412Z-0.2-0af0dcaf-e491-4714-832f-e4bce634a955-implementation.md)
+registra o build e as evidências operacionais pendentes.
 
 ## EKM-CHG-0014 — Adoção da EKOM 6.0
 

@@ -4,9 +4,9 @@ namespace Api.Models;
 
 public static class DataParserHelper
 {
-    public static Dictionary<string, object> ToDictionary(this IEnumerable<Core.Entities.Settings> settings, IEnumerable<string> prefixes)
+    public static Dictionary<string, object?> ToDictionary(this IEnumerable<Core.Entities.EffectiveDeviceSetting> settings, IEnumerable<string> prefixes)
     {
-        var root = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+        var root = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         prefixes = prefixes.Any() ? prefixes : ["mqtt"];
         HashSet<string> hierarchicalPrefixes = new(prefixes, StringComparer.OrdinalIgnoreCase);
 
@@ -39,9 +39,9 @@ public static class DataParserHelper
                     {
                         // Desce/cria o próximo dicionário
                         if (!current.TryGetValue(part, out var existing) ||
-                            existing is not Dictionary<string, object> childDict)
+                            existing is not Dictionary<string, object?> childDict)
                         {
-                            childDict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                            childDict = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
                             current[part] = childDict;
                         }
 
@@ -58,8 +58,10 @@ public static class DataParserHelper
 
         return root;
     }
-    static object Parse(string value)
+    static object? Parse(string? value)
     {
+        if (value is null)
+            return null;
         if (IPAddress.TryParse(value, out _) && value.Contains('.'))
             return value;
         if (int.TryParse(value, out int intValue))

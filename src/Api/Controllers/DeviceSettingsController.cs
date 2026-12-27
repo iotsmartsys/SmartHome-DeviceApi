@@ -1,5 +1,6 @@
 using Api.Models;
 using Core.Contracts.Repositories;
+using DeviceSettingFields = Core.Entities.DeviceSettingFields;
 using Microsoft.AspNetCore.Mvc;
 
 namespace SmartHome_Api.Controllers;
@@ -10,26 +11,39 @@ public class DeviceSettingsController : ControllerBase
 {
     [HttpGet()]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Settings))]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetDeviceSettingsAsync([FromRoute] string device_id, [FromQuery] DeviceSettingsQuery? query, [FromServices] IDeviceSettingsRepository repository, CancellationToken cancellationToken)
     {
-        var settings = await repository.GetByDeviceIdAsync(device_id, cancellationToken);
-        if (!settings.Any())
-        {
-            return NotFound($"No settings found for device with ID '{device_id}'.");
-        }
-        string[] prefixAutoFormatProperties = query?.prefix_auto_format_properties_json?.Split(',') ?? [.. settings.Where(s => SettingsKeyTypes.prefix_auto_format_properies_json.Is(s.Name)).SelectMany(s => s.Value.Split(','))];
+        var keyValue = query?.use_key_value is "true" or "yes";
+        var projection = new DeviceSettingsProjection(query?.fields);
+        foreach (var unknown in projection.UnknownFields)
+            ModelState.AddModelError("fields", $"Unknown field: '{unknown}'.");
+        if (projection.IsExplicit && !keyValue)
+            ModelState.AddModelError("fields", "Field projection requires key/value format.");
+        if (!ModelState.IsValid)
+            return ValidationProblem(ModelState);
 
-        switch (query?.use_key_value)
+        var scopes = query?.scopes?.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var columns = keyValue ? projection.Fields : DeviceSettingFields.Name | DeviceSettingFields.Value;
+        var settings = await repository.GetByDeviceIdAsync(
+            device_id, scopes is { Length: > 0 } ? scopes : ["devices"], columns, cancellationToken);
+
+        if (settings.Count == 0)
+            return NotFound($"No settings found for device with ID '{device_id}'.");
+
+        if (keyValue)
         {
-            case "true":
-            case "yes":
-                return Ok(settings.Select(s => (Settings)s));
-            default:
-                var response = DataParserHelper.ToDictionary(settings, prefixAutoFormatProperties);
-                return Ok(response);
+            if (projection.IsExplicit)
+                return Ok(settings.Select(projection.ToJson));
+            return Ok(settings.Select(setting => new Settings(setting.Name, setting.Value, setting.Description)));
         }
+
+        var storedPrefixes = settings.FirstOrDefault(setting =>
+            SettingsKeyTypes.prefix_auto_format_properies_json.Is(setting.Name))?.Value;
+        var prefixes = query?.prefix_auto_format_properties_json?.Split(',') ?? storedPrefixes?.Split(',') ?? [];
+        return Ok(DataParserHelper.ToDictionary(settings, prefixes));
     }
 
     [HttpPut()]
@@ -60,4 +74,4 @@ public class DeviceSettingsController : ControllerBase
     }
 
 }
-public record class DeviceSettingsQuery(string? prefix_auto_format_properties_json, string? use_key_value);
+public record class DeviceSettingsQuery(string? prefix_auto_format_properties_json, string? use_key_value, string? scopes = null, string? fields = null);

@@ -2,7 +2,7 @@
 
 **ID e versão:** `SHD-DEVICE-SETTINGS-QUERY-001@0.2`
 
-**Estado:** Rascunho [`Draft`].
+**Estado:** Em andamento [`In Progress`].
 
 **Relação normativa:** Corrige [`Corrects`] a revisão 0.1, alinhando o
 AC-03 à nulabilidade física e esclarecendo o binding vigente no DSQ-04.

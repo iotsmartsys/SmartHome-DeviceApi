@@ -44,19 +44,21 @@ internal class DeviceSettingsRepository(ILogger<DeviceSettingsRepository> logger
         }
     }
 
-    public async Task<IEnumerable<Settings>> GetByDeviceIdAsync(string deviceId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<EffectiveDeviceSetting>> GetByDeviceIdAsync(string deviceId, IReadOnlyList<string> scopes,
+        DeviceSettingFields fields, CancellationToken cancellationToken)
     {
         try
         {
             logger.LogInformation("Buscando settings do device {DeviceId}", deviceId);
-            var command = new CommandDefinition(DeviceSettingsQuery.GetDeviceSettingsByDeviceId, new
-            {
-                DeviceId = deviceId
-            }, cancellationToken: cancellationToken);
+            var command = new DeviceSettingsQueryBuilder(deviceId)
+                .WithScopes(scopes)
+                .WithFields(fields)
+                .WithCancellationToken(cancellationToken)
+                .Build();
 
-            var result = await connection.QueryAsync<Settings>(command);
+            var result = await connection.QueryAsync<EffectiveDeviceSetting>(command);
             logger.LogInformation("Settings do device {DeviceId} buscadas com sucesso", deviceId);
-            return result;
+            return result.AsList();
         }
         catch (Exception ex)
         {
