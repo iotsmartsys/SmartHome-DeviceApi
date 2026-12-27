@@ -97,4 +97,4 @@ A homologação integrada cabe ao Arquiteto em ambiente autorizado, com requisi�
 
 ## 6. Regime de engenharia (DA-13)
 
-Aplicar [SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) dentro do seu alcance aprovado. A [extensão experimental](../rfc/EKM-CHANGELOG.md#ekom-chg-0011--persistência-da-aparência-dos-widgets-do-dashboard) cobre este incremento nos dois repositórios. A análise de implementabilidade, a revisão de engenharia e a homologação manual pelo Arquiteto continuam aplicáveis.
+Aplicar [SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) dentro do seu alcance aprovado. A análise de implementabilidade, a revisão de engenharia e a homologação manual pelo Arquiteto continuam aplicáveis.

@@ -1,5 +1,10 @@
 # Repository Readiness — Device API
 
+> **Registro histórico da EKOM 5.0.** As classificações, avaliações,
+> habilitações e exceções abaixo perderam seus efeitos com a
+> [adoção da EKOM 6.0](EKM-CHANGELOG.md#ekm-chg-0014--adoção-da-ekom-60).
+> O conteúdo original permanece a seguir.
+
 **Classe:** Operacional
 **Estado no escopo declarado:** Ready
 **Repositório:** SmartHome-DeviceApi

@@ -132,7 +132,7 @@ O dashboard mantém o comportamento vigente para tipos não suportados. Esta esp
 
 Contrato novo para esse comportamento, preservando as especificações de Capability Types e Dashboard. O tamanho da coluna é informação confirmada pelo Arquiteto; isso não encerra a lacuna geral do schema MySQL.
 
-A especificação não substitui a qualificação do repositório nem a análise de implementabilidade exigidas pelo EKOM.
+A especificação não substitui a análise de implementabilidade exigidas pelo EKOM.
 
 ## Fontes, pendências e encaminhamento do registro
 
@@ -144,10 +144,10 @@ Decisões confirmadas em 23/09/2026 e incorporadas nesta revisão:
 - **P-02 resolvida:** selecionar modo liga o aparelho.
 - **P-03 resolvida:** aceitar JSON parcial e combinar; omissão preserva, null restaura o padrão de cada campo. Mode presente liga somente quando power está omitido; power explícito prevalece, inclusive null → off.
 
-O relatório 0.1 e seu snapshot permanecem históricos e imutáveis. A reanálise 0.2 reconcilia B-01/B-02/B-03 com essas decisões. Não há pendência funcional remanescente desses três itens; a qualificação do repositório é condição separada.
+O relatório 0.1 e seu snapshot permanecem históricos e imutáveis. A reanálise 0.2 reconcilia B-01/B-02/B-03 com essas decisões. Não há pendência funcional remanescente desses três itens.
 
 Não há autorização de implementação, execução de testes, acesso ao banco, migração ou deploy nesta atuação. O build canônico para uma implementação futura é `dotnet build src/Api/Api.csproj`. Compilação não comprova concorrência ou persistência real.
 
-Contrato de engenharia aprovado e Repository Readiness do recorte não foram localizados; autoria e análise não habilitam o repositório para implementação. `EKM-GAP-0001`, `EKM-GAP-0002` e `EKM-GAP-0003` permanecem abertas; nenhum débito foi aceito. A guarda `tools/validate_ekom_documents.py` indicada no AGENTS.md não foi localizada.
+Registro da análise de 2026: à época, o contrato aprovado e a qualificação do recorte ainda não haviam sido localizados. `EKM-GAP-0001`, `EKM-GAP-0002` e `EKM-GAP-0003` permanecem abertas; nenhum débito foi aceito. A guarda `tools/validate_ekom_documents.py` indicada no AGENTS.md não foi localizada.
 
 A análise desta versão é registrada separadamente em `docs/reports/AIR-CONDITIONER-STATE/analysis/`, vinculada ao SHA-256 deste arquivo. A transação documental é `EKM-CHG-0007`; aceitação do rascunho e registro não equivalem a prontidão técnica ou conclusão do workflow.

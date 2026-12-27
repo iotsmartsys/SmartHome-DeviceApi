@@ -1,10 +1,12 @@
 # Instruções permanentes e roteamento EKOM
 
-**Modelo EKOM:** 5.0 no escopo qualificado de capabilities; histórico 4.x preservado
+**Modelo EKOM:** 6.0
 
 **Modalidade:** capacidades referenciadas e governança proporcional
 
 **Estado:** vigente
+
+**Referência adotada:** [commit `712864c25af55940d38c459125218bc4dc055911`](https://github.com/iotsmartsys/EKOM-guidelines/commit/712864c25af55940d38c459125218bc4dc055911).
 
 ## Autoridade
 
@@ -16,6 +18,9 @@ a fonte da verdade para comportamento e governa a execução dos agentes.
 ## Fonte dos perfis
 
 **Raiz do EKOM:** `/Users/marcelocostamiranda/source/EKM-guidelines`
+
+Use os perfis oficiais na revisão adotada. Se o checkout local estiver em outra
+revisão, leia os arquivos no commit indicado com `git show <commit>:<caminho>`.
 
 Antes de qualquer atuação EKOM:
 
@@ -36,40 +41,38 @@ Análise de implementabilidade é obrigatória antes da implementação, mas pod
 ser executada na mesma atuação quando autorizada. Challenge é consultivo e
 proporcional ao risco, não um gate universal.
 
-Implementação no escopo qualificado exige contrato aprovado e Repository
-Readiness válida, análise `Ready` e ordem humana para a mesma versão. Não exige
-promoção documental adicional. Com essas condições satisfeitas, o build canônico dos entregáveis
-construíveis afetados integra a implementação e não exige cláusula na
-especificação. Coleta ou execução de testes, flash, monitor e hardware exigem
+A implementação exige aplicação do contrato de engenharia aprovado conforme
+seu alcance, análise `Ready` e ordem humana para a mesma versão da
+especificação. A ordem explícita autoriza a passagem para implementação.
+O build canônico dos entregáveis construíveis afetados integra essa atuação. Coleta ou execução de testes, flash, monitor e hardware exigem
 autorização própria.
 
-## Qualificação de engenharia
+## Contrato de engenharia e método
 
 Contrato aprovado: [SHD-ENGINEERING-001@0.1](docs/rfc/REPOSITORY-ENGINEERING-CONTRACT.md).
-Estado, avaliação e decisão humana: [Repository Readiness](docs/rfc/REPOSITORY-READINESS.md).
-Exceção experimental vigente para manutenção básica integral do Dashboard Device API: [decisão e registro operacional](docs/rfc/EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api).
-Adoção/habilitação EKOM 5.0 aprovada em 23/09/2026 para capabilities e dependências
-materiais necessárias ao estado do ar-condicionado: inclusão, value, PATCH,
-consultas, Core, conversões, persistência, DI e falhas específicas. Não inferir
-qualificação de outros domínios; trabalho fora do alcance exige avaliação própria.
-Histórico 4.x permanece rastreável e não é retroativamente reclassificado.
+O escopo do contrato e as decisões arquiteturais por recorte constam nas
+respectivas fontes. Consulte o [método EKOM 6.0](https://github.com/iotsmartsys/EKOM-guidelines/blob/712864c25af55940d38c459125218bc4dc055911/docs/EKOM-METHOD.md)
+e o [registro da adoção](docs/rfc/EKM-CHANGELOG.md#ekm-chg-0014--adoção-da-ekom-60).
 
 ## Fontes locais do projeto
 
 - especificações: `docs/specs/`;
-- ADRs: `docs/adr/`;
 - relatórios: `docs/reports/`;
 - transações e lacunas: `docs/rfc/EKOM-CHANGELOG.md`;
 - débitos técnicos aceitos: `docs/rfc/KNOWLEDGE-MAP.md`, namespace
   `EKOM-DEBT-NNNN`;
 - mapa de conhecimento: `docs/rfc/KNOWLEDGE-MAP.md`;
 - visão e navegação: `docs/specs/SYSTEM-DOSSIER.md`;
-- diretriz local de adoção: `docs/rfc/EKOM-GUIDELINES.md`;
-- arquitetura e contratos: `docs/specs/ISSP-Architecture.md`,
-  `docs/specs/ISSP-Commissioning.md` e `components/README.md`;
-- targets e execução de testes:
-  `docs/specs/Repository-Test-Execution-Policy.md`;
-- guarda documental: `python3 tools/validate_ekom_documents.py .`.
+- arquitetura e contratos: contrato de engenharia, dossiê e especificação aplicável;
+- targets e execução de testes: política abaixo e especificação aplicável;
+- guarda documental: execute o script da revisão EKOM adotada a partir da
+  raiz da Device API, passando os documentos novos ou alterados.
+
+```sh
+git -C /Users/marcelocostamiranda/source/EKM-guidelines show \
+  712864c25af55940d38c459125218bc4dc055911:templates/tools/validate_ekom_documents.py |
+  python3 - . "docs/rfc/KNOWLEDGE-MAP.md"
+```
 
 ## Suite de testes descontinuada
 

@@ -1,5 +1,21 @@
 # EKM — Histórico de mudanças
 
+## EKM-CHG-0014 — Adoção da EKOM 6.0
+
+Por ordem do Arquiteto, a SmartHome-DeviceApi adota a EKOM 6.0 na
+[revisão indicada em AGENTS.md](../../AGENTS.md). O
+[registro anterior](REPOSITORY-READINESS.md) e as disposições de Repository
+Readiness nas transações abaixo preservam as decisões da época. Com a nova
+versão, avaliações, habilitações, revogações e exceções ao mecanismo deixam
+de produzir efeitos na Device API. As demais disposições de cada decisão
+seguem aplicáveis em seus respectivos alcances, inclusive as autorizações
+específicas de escopo e as condições de homologação.
+
+Permanecem aplicáveis o contrato de engenharia, o método, a análise de
+implementabilidade e a revisão. A ordem é documental e preserva os limites
+das autorizações experimentais anteriores.
+[Relatório de adoção](../reports/EKOM-6-ADOPTION/implementation/2026-12-27T021321Z-6.0-adocao.md).
+
 ## EKM-CHG-0013 — Separação CI/CD da Device API
 
 **Estado:** Aberta [`Open`]. **Workflow:** Em andamento [`In Progress`] 0.7.

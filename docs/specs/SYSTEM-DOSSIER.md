@@ -123,7 +123,7 @@ autoridade do schema e das views está registrada em `EKM-GAP-0002`.
 | GitHub Actions e GHCR | workflow de build e publicação de imagem | Mapped |
 | Infra-IoT | dispatch autenticado por digest após publicação no GHCR | Homologação pendente |
 | Docker Swarm e Traefik | compose de deploy e labels de roteamento | Mapped parcialmente |
-| Configuração por arquivo da Devices API | [SHD-DOCKER-SECRETS-001@0.1](DOCKER-SWARM-SECRETS.md), bootstrap local da API e provider KeyPerFile | Approved / Done 0.1; build e 23 testes direcionados aprovados; promoção para main autorizada; Repository Readiness estendida somente para este recorte |
+| Configuração por arquivo da Devices API | [SHD-DOCKER-SECRETS-001@0.1](DOCKER-SWARM-SECRETS.md), bootstrap local da API e provider KeyPerFile | Approved / Done 0.1; build e 23 testes direcionados aprovados; promoção para main autorizada |
 | Azure Container Registry | script local de build e deploy | Legado ou uso atual não confirmado |
 
 Timeouts, autenticação das integrações e ownership operacional ainda não possuem
@@ -177,7 +177,7 @@ das evidências por domínio permanecem registradas em `EKM-GAP-0003`.
 | Capabilities | Código | Inventoried | Inclui tipos, histórico e relações |
 | Capability Types por id | `SHD-CAPABILITY-TYPE-ID-001@0.2` | Mapped | Versão 0.2 Done por decisão humana; build aprovado, validação e testes aceitos pelo Arquiteto |
 | Dashboard API v1 | `SHD-DASHBOARD-API-V1-001@0.3` | Mapped | Entrega anterior rejeitada; reimplementação conforme precedentes e build para Revisão; schema não aplicado e aceite operacional pendente |
-| Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.3](DASHBOARD-API-EVOLUTION.md) | Draft | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. DC-01.1 simplifica a criação sem confirmação. SOL-01 integra a homologação. Análise da 0.3 e qualificação pendentes. |
+| Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.3](DASHBOARD-API-EVOLUTION.md) | Draft | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. DC-01.1 simplifica a criação sem confirmação. SOL-01 integra a homologação. Registro da análise no EKM-CHG-0010. |
 | Settings | Código e queries | Mapped | Abrange settings globais, específicos e efetivos |
 | Properties | Código | Inventoried | Escopo por device |
 | Groups | `SHD-GROUPS-MAINTENANCE-SUPPORT-001@0.1` e código | Mapped | Contrato administrativo concluído e validado por decisão do Arquiteto; mantém relações com capabilities |
@@ -216,9 +216,11 @@ As fontes navegáveis e lacunas correspondentes estão em
 Este dossiê oferece navegação e visão geral. Não substitui especificações
 normativas nem transforma o estado atual do código em intenção confirmada.
 
-## Preparação da qualificação de engenharia
+## Governança de engenharia
 
-[Contrato 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) aprovado para capabilities e dependências do ar; [qualificação](../rfc/REPOSITORY-READINESS.md) Ready no recorte após decisão humana de 23/09/2026. Nenhum domínio externo ao alcance foi habilitado. AGENTS.md reconciliado para adoção EKOM 5.0 delimitada, preservando o histórico 4.x.
+A [adoção da EKOM 6.0](../rfc/EKM-CHANGELOG.md#ekm-chg-0014--adoção-da-ekom-60)
+rege a execução de engenharia. O [Contrato 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md)
+permanece aprovado para capabilities e dependências do estado do ar.
 
 ## CD centralizado
 

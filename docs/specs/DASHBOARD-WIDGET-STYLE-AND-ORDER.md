@@ -100,4 +100,4 @@ Usar uma instalação de homologação com dados sintéticos e dois clientes, me
 
 ## 6. Regime experimental (DA-11)
 
-O [registro da decisão](../rfc/EKM-CHANGELOG.md#ekm-chg-0012--estilo-do-gauge-e-ordenação-dos-widgets) estende a revogação experimental de Repository Readiness a este incremento nos dois repositórios até conclusão, cancelamento ou nova decisão do Arquiteto. A extensão cobre as condições derivadas de entrada, inclusive nova qualificação ou extensão de contrato de engenharia. [SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) segue aplicável no seu alcance aprovado, assim como os demais mecanismos EKOM, a análise de implementabilidade, a revisão e a homologação pelo Arquiteto.
+O [registro da decisão](../rfc/EKM-CHANGELOG.md#ekm-chg-0012--estilo-do-gauge-e-ordenação-dos-widgets) preserva o alcance arquitetural deste incremento. [SHD-ENGINEERING-001@0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) segue aplicável no seu alcance aprovado, assim como os demais mecanismos EKOM, a análise de implementabilidade, a revisão e a homologação pelo Arquiteto.

@@ -79,12 +79,7 @@ orquestração; alteração de infraestrutura; mudança de outras APIs ou
 bibliotecas; alteração do contrato de conexão; limpeza de histórico Git; e
 execução de `tests/Api.Tests` (suíte `Retired`).
 
-Contrato construtivo: `SHD-ENGINEERING-001@0.1 Approved`. A extensão de
-Repository Readiness para este recorte foi aprovada pelo Arquiteto na ordem de
-28/11/2026 e está registrada em
-[`Repository Readiness`](../rfc/REPOSITORY-READINESS.md) e na
-[avaliação de escopo](../reports/repository-readiness/2026-11-28T031617Z-0.1-8a136f88-2e3f-4f92-9d27-4681448629a1.md). Essa habilitação cobre somente
-SHD-DOCKER-SECRETS-001@0.1.
+Contrato construtivo: `SHD-ENGINEERING-001@0.1 Approved`.
 
 ## 3. Requisitos
 
@@ -202,9 +197,6 @@ Este contrato não prescreve como o ambiente cria, nomeia ou monta o arquivo.
   `Retired`.
 - `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT.md` §7–§10: segredos externos,
   falhas sem payload sensível, dependências e validação.
-- `docs/rfc/REPOSITORY-READINESS.md`: qualificação existente cobre capabilities
-  e dependências do estado do ar, com extensão própria aprovada e limitada a
-  este escopo.
 - `docs/specs/SYSTEM-DOSSIER.md`, `docs/rfc/KNOWLEDGE-MAP.md` e
   `EKM-GAP-0004`: fatos de configuração e lacuna de segurança vigentes.
 - Documentação oficial Microsoft citada nos requisitos para semântica do
@@ -215,5 +207,4 @@ Este contrato não prescreve como o ambiente cria, nomeia ou monta o arquivo.
 O Arquiteto aprovou explicitamente SHD-DOCKER-SECRETS-001@0.1 e ordenou sua
 implementação em 28/11/2026. A versão está `Approved / In Progress`; builds e
 23 testes automatizados passaram, e a implementação permanece encaminhada para
-revisão. A qualificação Ready restringe-se ao recorte descrito nesta
-especificação. Nenhuma alteração de infraestrutura integra este contrato.
+revisão. Nenhuma alteração de infraestrutura integra este contrato.

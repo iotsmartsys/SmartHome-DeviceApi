@@ -6,8 +6,8 @@
 **Versão:** 0.1
 **Repositório:** SmartHome-DeviceApi
 **Responsável pela aprovação:** usuário interlocutor desta tarefa, na função de Arquiteto humano do projeto.
-**Aprovação e habilitação:** aprovadas em 23/09/2026 (America/Bahia), pela resposta humana “Aprovo!” à pergunta que nomeou SHD-ENGINEERING-001@0.1, adoção/habilitação EKOM 5.0 no recorte e reconciliação do AGENTS.md. Referência: tarefa “Skill Alexa”, sequência posterior à entrega documental cbbad5a. O registro transcreve a decisão; não constitui aprovação do agente.
-**Escopo aprovado:** capabilities: inclusão, atualização de value, PATCH genérico, consulta comum e smart home; entidades, conversões, DI, repositórios, queries e tratamento de falhas materialmente necessários a SHD-AIR-CONDITIONER-STATE-001@0.2. Demais domínios não são qualificados por este documento.
+**Registro da aprovação na EKOM 5.0:** aprovadas em 23/09/2026 (America/Bahia), pela resposta humana “Aprovo!” à pergunta que nomeou SHD-ENGINEERING-001@0.1, adoção/habilitação EKOM 5.0 no recorte e reconciliação do AGENTS.md. Referência: tarefa “Skill Alexa”, sequência posterior à entrega documental cbbad5a. O registro transcreve a decisão; não constitui aprovação do agente.
+**Escopo aprovado:** capabilities: inclusão, atualização de value, PATCH genérico, consulta comum e smart home; entidades, conversões, DI, repositórios, queries e tratamento de falhas materialmente necessários a SHD-AIR-CONDITIONER-STATE-001@0.2. A aplicação do contrato permanece limitada a esse escopo.
 
 ## 1. Arquitetura e limites
 
@@ -98,7 +98,7 @@ Especificação governa comportamento; este contrato, construção. Precedência
 
 Nova abstração transversal, persistência geral, lifecycle, autenticação, dependência ou mudança de consumidor fora do recorte exige decisão arquitetural explícita. Exceção deve nomear regra, motivo, alcance e validade. Nenhuma exceção está proposta nesta revisão.
 
-## 13. Fatos e adoção aprovada
+## 13. Registro histórico da aprovação na EKOM 5.0
 
 Fatos: três projetos/camadas, Dapper/MySQL, DTO string, transações e DI já existem. Atomicidade do ar ainda não está implementada e não é requisito para qualificar a baseline para construí-la.
 

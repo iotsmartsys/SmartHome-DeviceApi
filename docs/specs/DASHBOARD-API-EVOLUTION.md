@@ -36,10 +36,9 @@ Ownership por usuário, segregação, migração de autenticação, filas offlin
 idempotência, layout em lote e infraestrutura nova ficam fora do escopo.
 
 Preservar controller/modelo HTTP → Core → repositório Dapper → MySQL.
-[Contrato de engenharia 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md) e
-[Repository Readiness](../rfc/REPOSITORY-READINESS.md) delimitam a habilitação
-vigente, que exclui Dashboard. A análise 0.1 (`148a29d`) é histórica.
-A revisão 0.4 pertence à manutenção da projeção API-03 e segue o [regime experimental de EKM-CHG-0010](../rfc/EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api) aplicável às revisões dessa entrega.
+[Contrato de engenharia 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md)
+conserva seu alcance aprovado. A análise 0.1 (`148a29d`) é histórica.
+A revisão 0.4 pertence à manutenção da projeção API-03.
 O [parecer Ready da revisão 0.2](../reports/DASHBOARD-API-EVOLUTION/analysis/2026-12-21T210050Z-0.2-0a643464-bedb-4961-a048-69f649f23d89-implementability-analysis.md)
 aplica-se ao snapshot `966c4a6b5ce2eda5fdf38ec113ae014933c5d762`. A revisão
 0.3 recebeu [análise própria](../rfc/EKM-CHANGELOG.md#decisão-experimental-do-arquiteto--dashboard-device-api).

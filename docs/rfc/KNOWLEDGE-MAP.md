@@ -11,14 +11,13 @@
 | Área | Fonte | Tipo | Estado |
 |---|---|---|---|
 | Contrato de engenharia (recorte capabilities) | [SHD-ENGINEERING-001@0.1](REPOSITORY-ENGINEERING-CONTRACT.md) | Normativo | Approved 0.1; escopo capabilities |
-| Qualificação do recorte | [Repository Readiness](REPOSITORY-READINESS.md) | Operacional | Ready no recorte; aprovação humana registrada |
-| Configuração por arquivo na Devices API | [SHD-DOCKER-SECRETS-001@0.1](../specs/DOCKER-SWARM-SECRETS.md) | Normativo | Approved / Done 0.1; integração em main autorizada pelo Arquiteto; Repository Readiness Ready no escopo limitado aprovado |
+| Engineering Model | [EKOM 6.0](https://github.com/iotsmartsys/EKOM-guidelines/blob/712864c25af55940d38c459125218bc4dc055911/docs/EKOM-METHOD.md) | Referência externa | Revisão adotada em [EKM-CHG-0014](EKM-CHANGELOG.md#ekm-chg-0014--adoção-da-ekom-60) |
+| Configuração por arquivo na Devices API | [SHD-DOCKER-SECRETS-001@0.1](../specs/DOCKER-SWARM-SECRETS.md) | Normativo | Approved / Done 0.1; integração em main autorizada pelo Arquiteto |
 | Bootstrap dos agentes | `AGENTS.md` | Normativo | Active |
 | Política de build e validação | `AGENTS.md` + especificação aplicável | Normativo | Active |
-| Conceito EKM | `/Users/marcelocostamiranda/source/EKM-guidelines/docs/EKM-CONCEPT.md` | Referência externa | Dynamic |
-| Método EKM | `/Users/marcelocostamiranda/source/EKM-guidelines/docs/EKM-METHOD.md` | Referência externa | Dynamic |
-| Governança EKM | `/Users/marcelocostamiranda/source/EKM-guidelines/docs/GOVERNANCE.md` | Referência externa | Dynamic |
-| Coordenação por atores | `/Users/marcelocostamiranda/source/EKM-guidelines/docs/experiments/COORDINATED-ACTOR-MODEL.md` | Protocolo experimental externo | Proposed |
+| Conceito EKM | [Fonte](https://github.com/iotsmartsys/EKOM-guidelines/blob/712864c25af55940d38c459125218bc4dc055911/docs/EKM-CONCEPT.md) | Referência externa | EKOM 6.0 |
+| Governança EKM | [Fonte](https://github.com/iotsmartsys/EKOM-guidelines/blob/712864c25af55940d38c459125218bc4dc055911/docs/GOVERNANCE.md) | Referência externa | EKOM 6.0 |
+| Coordenação por atores | [Fonte](https://github.com/iotsmartsys/EKOM-guidelines/blob/712864c25af55940d38c459125218bc4dc055911/docs/experiments/COORDINATED-ACTOR-MODEL.md) | Protocolo experimental externo | Referência histórica experimental |
 | Mapa de conhecimento | `docs/rfc/KNOWLEDGE-MAP.md` | Normativo | Active |
 | Histórico e transações | `docs/rfc/EKM-CHANGELOG.md` | Operacional | Active |
 | Visão do sistema | `docs/specs/SYSTEM-DOSSIER.md` | Informativo | Draft |
@@ -47,7 +46,7 @@ gates obrigatórios enquanto seu processo não estiver especificado e aprovado.
 | Capability Types por id | `SHD-CAPABILITY-TYPE-ID-001@0.2` + `EKM-GAP-0001` | `src/Api/Controllers/CapabilityTypeController.cs`, modelo HTTP, contrato do Core e repositório/queries correspondentes | Versão 0.2 Done; build aprovado, validação e testes aceitos pelo Arquiteto | Mapped |
 | Dashboard API v1 | [SHD-DASHBOARD-API-V1-001@0.3](../specs/DASHBOARD-API-V1.md) | Dashboard controllers/models, IDashboardService/Resolvers, entidades e queries Dapper | Ready; entrega anterior rejeitada; [reimplementação e build](../reports/DASHBOARD-API-V1/implementation/2026-09-05T233757Z-0.3-c7fc139b-4018-4bea-b6d3-6b35860a446a-reimplementation.md) para Revisão, aceite operacional pendente | In Progress |
 | Estilo do Gauge e ordem dos widgets | [SHD-DASHBOARD-STYLE-ORDER-001@0.2](../specs/DASHBOARD-WIDGET-STYLE-AND-ORDER.md) | `DashboardWidgetController`, aparência comum e `DashboardRepository` | EKM-CHG-0012. Código e build entregues para revisão. Homologação manual pendente | Approved / In Progress 0.2 |
-| Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.4](../specs/DASHBOARD-API-EVOLUTION.md), EKM-CHG-0010 | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. DC-01.1 rege a criação sem confirmação. API-DC03.1 preserva leituras de widgets offline em `/data`. [Homologação](DASHBOARD-0.2-HOMOLOGACAO.md) e [planejamento](DASHBOARD-EVOLUTION-PLANNING.md) | Device API 0.4 implementada sob exceção experimental de EKM-CHG-0010. Revisão e homologação pendentes | Approved / In Progress 0.4 |
+| Evolução da Dashboard API | [SHD-DASHBOARD-API-EVOLUTION-001@0.4](../specs/DASHBOARD-API-EVOLUTION.md), EKM-CHG-0010 | Manutenção básica, diagnóstico configUnreadable e recuperação atômica, mapa Problem Details e preparação pré-commit. DC-01.1 rege a criação sem confirmação. API-DC03.1 preserva leituras de widgets offline em `/data`. [Homologação](DASHBOARD-0.2-HOMOLOGACAO.md) e [planejamento](DASHBOARD-EVOLUTION-PLANNING.md) | Device API 0.4 implementada sob exceção experimental histórica de EKM-CHG-0010. Revisão e homologação pendentes | Approved / In Progress 0.4 |
 | Aparência persistida dos widgets | [SHD-DASHBOARD-APPEARANCE-001@0.1](../specs/DASHBOARD-WIDGET-APPEARANCE.md), EKM-CHG-0011 | Aparência compartilhada e limiares do Gauge em `config`, persistidos no `ConfigJson` existente | Device API disponível para revisão. Homologação manual pelo Arquiteto pendente | Approved / In Progress 0.1 |
 | Configuração por arquivo da connection string | [SHD-DOCKER-SECRETS-001@0.1](../specs/DOCKER-SWARM-SECRETS.md) | Bootstrap de `src/Api/Program.cs`, provider KeyPerFile e testes sintéticos específicos | [Builds e validação final](../reports/DOCKER-SWARM-SECRETS/implementation/2026-11-28T033921Z-0.1-1bf5a80e-5377-4d87-b3ca-894456a1df06-final-validation.md); 23/23 testes aprovados | Approved / Done; integração em main autorizada pelo Arquiteto |
 | Suíte HTTP Dashboard | [SHD-DASHBOARD-API-INTEGRATION-TESTS-001@0.1](../specs/DASHBOARD-API-INTEGRATION-TESTS.md) | [tests/Api.IntegrationTests](../../tests/Api.IntegrationTests/README.md), `Makefile` (run-test/clear-test), run/cleanup e manifesto | [Build aprovado](../reports/DASHBOARD-API-INTEGRATION-TESTS/implementation/2026-09-06T023221Z-0.1-580c8d1e-f5fc-4ff1-b50e-7aef3801c25c-implementation.md); nenhum cenário executado | In Progress |
@@ -63,7 +62,6 @@ gates obrigatórios enquanto seu processo não estiver especificado e aprovado.
 SmartHome-DeviceApi
 ├── Contratos normativos
 │   ├── Contrato de engenharia 0.1 (Approved; capabilities)
-│   ├── Repository Readiness (Ready no recorte aprovado)
 │   ├── Estado composto de ar-condicionado (0.2; código/build entregues; validação pendente)
 │   ├── Dashboard API v1 (In Progress; reimplementação para Revisão)
 │   ├── Estilo do Gauge e ordem dos widgets (Approved / In Progress 0.2)
@@ -85,8 +83,7 @@ SmartHome-DeviceApi
 
 ```mermaid
 flowchart LR
-    ENGINEERING[Contrato engenharia 0.1 Approved] --> READINESS[Qualificação Ready no recorte]
-    READINESS -.->|habilitado| ACSPEC
+    ENGINEERING[Contrato engenharia 0.1 Approved] -->|regras de construção| ACSPEC
     ACSPEC[Estado de ar-condicionado 0.2 In Progress] -->|contrato| ACAPI[CapabilityController / SmartHomeCapability]
     ACAPI --> ACCORE[AirConditionerState / CapabilityRepository]
     ACCORE --> ACDB[Capabilities.Value: JSON textual]
