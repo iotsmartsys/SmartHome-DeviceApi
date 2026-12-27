@@ -40,7 +40,7 @@ gates obrigatórios enquanto seu processo não estiver especificado e aprovado.
 | Estado composto de ar-condicionado | [SHD-AIR-CONDITIONER-STATE-001@0.2](../specs/AIR-CONDITIONER-STATE.md) | AirConditionerState, CapabilityController, CapabilityRepository e inclusão em DeviceRepository | [Implementação/build para revisão](../reports/AIR-CONDITIONER-STATE/implementation/2026-09-24T021132Z-0.2-c8ed4cde-b583-477a-86d4-5f8cda26cb1e-implementation.md); HTTP/MySQL não executados | In Progress |
 | Capabilities e histórico | `EKM-GAP-0001` | `src/Api/Controllers/CapabilityController.cs`, `src/Api/Controllers/CapabilityHistoryController.cs`, `src/Core/Services/AddCapabilityService.cs`, repositórios relacionados | Código e build | Inventoried |
 | Settings globais e de device | `SHD-SETTINGS-RESET-001@0.1` + `EKM-GAP-0001` | `src/Api/Controllers/SettingsController.cs`, `src/Api/Controllers/DeviceSettingsController.cs`, `src/Data.Repositories/Repositories/SettingsRepository.cs`, `src/Data.Repositories/Repositories/DeviceSettingsRepository.cs` | Código, inspeção das queries e especificação de reset de settings específicos | Mapped |
-| Consulta efetiva de Device Settings | [SHD-DEVICE-SETTINGS-QUERY-001@0.2](../specs/DEVICE-SETTINGS-QUERY.md) | GET dedicado, contrato de leitura e repositório Dapper | EKM-CHG-0015 | In Progress, ordem de implementação 0.2 |
+| Consulta efetiva de Device Settings | [SHD-DEVICE-SETTINGS-QUERY-001@0.2](../specs/DEVICE-SETTINGS-QUERY.md) | GET dedicado, contrato de leitura e repositório Dapper | EKM-CHG-0015 | Implementação 0.2 aprovada para integração |
 | Properties | `EKM-GAP-0001` | `src/Api/Controllers/PropertiesController.cs`, `src/Data.Repositories/Repositories/PropertyRepository.cs` | Código e build | Inventoried |
 | Groups | `SHD-GROUPS-MAINTENANCE-SUPPORT-001@0.1`, `EKM-GAP-0001`, `EKM-GAP-0002` | `src/Api/Controllers/GroupController.cs`, modelos HTTP de Groups, `src/Core/Entities/Group.cs`, `src/Data.Repositories/Repositories/GroupRepository.cs` e queries relacionadas | Especificação v0.1 concluída; implementação, build Release e validação aceita pelo Arquiteto | Mapped |
 | Métricas de device | `EKM-GAP-0001` | `src/Api/Controllers/DeviceMetricsController.cs`, `src/Data.Repositories/Repositories/DeviceMetricsRepository.cs` | Código, schema MySQL parcial e build da API; `tests/Api.Tests` é registro histórico `Retired`, não evidência | Mapped |
@@ -71,7 +71,7 @@ SmartHome-DeviceApi
 │   ├── Suíte HTTP Dashboard (In Progress; criada/compilada, não executada)
 │   ├── Capability Types por id (Done)
 │   ├── Configuração da Devices API por arquivo (0.1 Done; 23/23 testes aprovados)
-│   ├── Consulta efetiva de Device Settings (0.2, Draft, análise Ready)
+│   ├── Consulta efetiva de Device Settings (0.2, implementação aprovada para integração)
 │   ├── Suporte à manutenção de Groups
 │   └── Contratos funcionais ainda abertos em EKM-GAP-0001
 ├── API e modelos HTTP
@@ -85,7 +85,7 @@ SmartHome-DeviceApi
 
 ```mermaid
 flowchart LR
-    DSQSPEC[Consulta Device Settings 0.2 Draft] -->|contrato futuro do GET| DSQAPI[DeviceSettingsController / repositório]
+    DSQSPEC[Consulta Device Settings 0.2] -->|contrato do GET| DSQAPI[DeviceSettingsController / repositório]
     DEVFIND[Consulta geral de dispositivos] -->|filtro por chave e valor| DSQVIEW[v_DeviceEffectiveSettings]
     ENGINEERING[Contrato engenharia 0.1 Approved] -->|regras de construção| ACSPEC
     ACSPEC[Estado de ar-condicionado 0.2 In Progress] -->|contrato| ACAPI[CapabilityController / SmartHomeCapability]

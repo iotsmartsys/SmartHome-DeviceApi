@@ -2,7 +2,8 @@
 
 **ID e versão:** `SHD-DEVICE-SETTINGS-QUERY-001@0.2`
 
-**Estado:** Em andamento [`In Progress`].
+**Estado:** Implementação aprovada pelo Arquiteto para integração à `main`.
+A evidência operacional dos critérios HTTP/MySQL permanece pendente.
 
 **Relação normativa:** Corrige [`Corrects`] a revisão 0.1, alinhando o
 AC-03 à nulabilidade física e esclarecendo o binding vigente no DSQ-04.

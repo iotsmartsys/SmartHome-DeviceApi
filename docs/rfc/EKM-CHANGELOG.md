@@ -21,6 +21,15 @@ a implementação, registrada como Em andamento [`In Progress`]. O
 [relatório de implementação](../reports/DEVICE-SETTINGS-QUERY/implementation/2026-12-27T031412Z-0.2-0af0dcaf-e491-4714-832f-e4bce634a955-implementation.md)
 registra o build e as evidências operacionais pendentes.
 
+### Aprovação da implementação e integração
+
+O Arquiteto aprovou a implementação de `SHD-DEVICE-SETTINGS-QUERY-001@0.2`
+no commit avaliado `f44946756a17f7ccea8126ee90f1507cfef38085` e autorizou
+sua integração à `main`, considerando o relatório de implementação e a
+[revisão independente](../reports/DEVICE-SETTINGS-QUERY/review/2026-12-27T031514Z-0.2-dd0cb573-3369-4863-8c98-71b0e19e3f42-independent-engineering-review.md).
+A autorização inclui acompanhar a publicação da imagem e o CD centralizado.
+O aceite operacional dos critérios HTTP/MySQL da consulta permanece pendente.
+
 ## EKM-CHG-0014 — Adoção da EKOM 6.0
 
 Por ordem do Arquiteto, a SmartHome-DeviceApi adota a EKOM 6.0 na
